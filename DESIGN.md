@@ -64,6 +64,19 @@ Load Fraunces and Inter via `next/font/google`. Use Fraunces only for public dis
 - **Form field:** Visible label above the 12px-radius control; helper or error below, linked with `aria-describedby`.
 - **Toast:** Surface, line border, 12px radius, soft shadow; apply status colors to icons and include a text label.
 
+## Public discovery
+
+- **Pinned hero:** 200vh scroll container, sticky 100vh inner, photo inset 24px scaling to full bleed, headline translateY 0 to −48px and opacity 1 to 0 over the first 60% of scroll; transform and opacity only; reduced motion uses an unpinned full-bleed hero.
+- **Count-up:** Run once at 60% visibility for 1200ms; use tabular numerals and show the final value immediately with reduced motion.
+- **Filter bar:** Sticky under the public header; 64px tall at 768px and above, with a Sheet below 768px; debounce text input 300ms.
+- **Gallery:** At 768px and above use 1 large + 4 small tiles with 20px outer corners; below 768px use a scroll-snap carousel with a position count.
+- **Inquiry:** 360px sticky card at top 96px at 1024px and above; below 1024px use a fixed 72px bottom bar opening a Sheet.
+- **Currency:** Format INR with `Intl.NumberFormat('en-IN')`, zero decimals, then append `/mo` for monthly rent (`₹32,000/mo`).
+- **Public navigation:** 64px header at 768px and above; below 768px use 2 rows totaling 104px so the filter bar clears the header.
+- **Search pill:** Stack labeled native selects and the submit button below 640px; at 640px use one 64px row; keep keyboard focus visible.
+- **Discovery cards:** Featured rail uses 288px snap cards, 320px at 640px, with 24px gaps; city tiles use 4:3 crops and scale the photo to 1.03 on hover over 250ms.
+- **Landing typography and CTA:** Use 48px/48px numerals for steps and totals; set the owner CTA on coral with ink text and 48px vertical padding.
+
 ## Don't
 
 - No gradients (including purple or blue) except photo overlays; no glassmorphism or emoji icons. Use Lucide icons.

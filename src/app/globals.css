@@ -106,6 +106,8 @@
   --container-public: 75rem;
   --container-manager: 80rem;
   --spacing-table-row: 3.25rem;
+  --spacing-public-header: 6.5rem;
+  --spacing-inquiry-card: 22.5rem;
 }
 
 @layer base {
@@ -124,7 +126,23 @@
   .type-page { @apply font-heading text-[clamp(2.25rem,5vw,3rem)] leading-[1.1] tracking-tight; }
   .type-section { @apply font-heading text-[clamp(1.75rem,4vw,2.25rem)] leading-[1.15] tracking-tight; }
   .brand-mark { clip-path: polygon(0 10%, 100% 10%, 80% 90%, 20% 90%); }
+  .hero-track { height: 200vh; }
+  .hero-inner { position: sticky; top: 0; height: 100vh; }
+  .hero-frame {
+    --frame-inset: calc(3rem * (1 - var(--hero-progress, 0)));
+    transform: scale(calc(1 - var(--frame-inset) / 100vw), calc(1 - var(--frame-inset) / 100vh));
+  }
+  .hero-heading { opacity: var(--hero-opacity, 1); transform: translateY(calc(-3rem * (1 - var(--hero-opacity, 1)))); }
+  .hero-photo-overlay { background: linear-gradient(to top, color-mix(in srgb, var(--ks-ink) 90%, transparent), transparent 88%); }
+  .featured-rail[data-revealed] > li { animation: featured-reveal 700ms var(--ease-keystone) both; }
+  .featured-rail > li:nth-child(2) { animation-delay: 70ms; }
+  .featured-rail > li:nth-child(3) { animation-delay: 140ms; }
+  .featured-rail > li:nth-child(4) { animation-delay: 210ms; }
+  .featured-rail > li:nth-child(5) { animation-delay: 280ms; }
+  .featured-rail > li:nth-child(6) { animation-delay: 350ms; }
 }
+
+@keyframes featured-reveal { from { opacity: 0; transform: translateY(1rem); } to { opacity: 1; transform: translateY(0); } }
 
 @utility grid-cols-manager { grid-template-columns: 15.5rem minmax(0, 1fr); }
 @utility grid-cols-login { grid-template-columns: 1.15fr 1fr; }
@@ -150,6 +168,9 @@
 .toaster [data-close-button]:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-track { height: auto; }
+  .hero-inner { position: relative; height: auto; min-height: 80svh; }
+  .hero-frame, .hero-heading { transform: none; opacity: 1; }
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
