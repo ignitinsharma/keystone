@@ -7,21 +7,23 @@ import { UserMenu } from "@/components/manager/user-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toaster } from "@/components/ui/sonner";
 import { getWorkspaceSession } from "@/lib/auth/manager";
+import { getNewInquiryCount } from "@/lib/db/queries/manager-inquiries";
 
 export default function ManagerLayout({ children }: { children: React.ReactNode }) {
+  const badge = <Suspense fallback={null}><InquiryBadge /></Suspense>;
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-manager">
       <a href="#manager-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-card focus:p-3">Skip to content</a>
       <aside className="sticky top-0 hidden h-dvh overflow-y-auto border-r border-sidebar-border bg-sidebar px-4 py-6 text-sidebar-foreground lg:block">
         <div className="mb-8 px-3"><Brand href="/app" /></div>
         <p className="eyebrow mb-3 px-3">Workspace</p>
-        <Suspense fallback={<Skeleton className="h-48" />}><ManagerNav /></Suspense>
+        <Suspense fallback={<Skeleton className="h-48" />}><ManagerNav inquiryBadge={badge} /></Suspense>
       </aside>
       <div className="min-w-0">
         <Toaster position="top-center" />
         <header className="flex min-h-16 items-center justify-between gap-4 border-b bg-card px-4 sm:px-8">
           <div className="flex items-center gap-3">
-            <Suspense fallback={<Skeleton className="size-8 lg:hidden" />}><MobileManagerNav /></Suspense>
+            <Suspense fallback={<Skeleton className="size-8 lg:hidden" />}><MobileManagerNav inquiryBadge={badge} /></Suspense>
             <span className="hidden text-sm font-medium sm:inline">Manager workspace</span>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
@@ -39,6 +41,11 @@ export default function ManagerLayout({ children }: { children: React.ReactNode 
       </div>
     </div>
   );
+}
+
+async function InquiryBadge() {
+  const count = await getNewInquiryCount().catch(() => 0);
+  return count ? <span className="ml-auto rounded-full bg-accent px-2 text-xs tabular-nums" aria-label={`${count} new inquiries`}>{count}</span> : null;
 }
 
 async function ManagerAccount() {

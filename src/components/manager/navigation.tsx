@@ -3,7 +3,7 @@
 import { Building2, LayoutDashboard, Menu, MessagesSquare, UsersRound, Wallet, Wrench } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -17,7 +17,7 @@ const items = [
   { href: "/app/inquiries", label: "Inquiries", icon: MessagesSquare },
 ];
 
-export function ManagerNav({ onNavigate }: { onNavigate?: () => void }) {
+export function ManagerNav({ onNavigate, inquiryBadge }: { onNavigate?: () => void; inquiryBadge?: ReactNode }) {
   const path = usePathname();
 
   return (
@@ -29,7 +29,7 @@ export function ManagerNav({ onNavigate }: { onNavigate?: () => void }) {
             "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-muted",
             active ? "bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent" : "text-muted-foreground",
           )}>
-            <Icon aria-hidden="true" className="size-4" /> {label}
+            <Icon aria-hidden="true" className="size-4" /> {label}{href === "/app/inquiries" && inquiryBadge}
           </Link>
         );
       })}
@@ -37,7 +37,7 @@ export function ManagerNav({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export function MobileManagerNav() {
+export function MobileManagerNav({ inquiryBadge }: { inquiryBadge?: ReactNode }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -51,7 +51,7 @@ export function MobileManagerNav() {
             <SheetTitle>Keystone workspace</SheetTitle>
             <SheetDescription>Manager navigation</SheetDescription>
           </SheetHeader>
-          <div className="px-4 pb-4"><ManagerNav onNavigate={() => setOpen(false)} /></div>
+          <div className="px-4 pb-4"><ManagerNav onNavigate={() => setOpen(false)} inquiryBadge={inquiryBadge} /></div>
         </SheetContent>
       </Sheet>
     </div>
