@@ -3,6 +3,11 @@ import { type NextRequest, NextResponse } from "next/server";
 import { publicSupabaseConfig } from "@/lib/supabase/config";
 
 export async function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname.startsWith("/properties/")) {
+    if (request.method !== "GET" && request.method !== "HEAD") return NextResponse.next();
+    const { checkPropertySlug } = await import("@/lib/db/queries/property-route");
+    return checkPropertySlug(request);
+  }
   const settings = publicSupabaseConfig();
   let response = NextResponse.next({ request });
   let authenticated = false;
@@ -40,4 +45,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/login", "/app/:path*"] };
+export const config = { matcher: ["/login", "/app/:path*", "/properties/:slug"] };

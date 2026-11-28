@@ -8,13 +8,13 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
     <SmoothScroll>
       <div className="flex min-h-dvh flex-col">
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-card focus:p-3">Skip to content</a>
-        <header className="sticky top-0 z-30 border-b bg-background/95">
-          <div className="public-container flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-4">
+        <header className="sticky top-0 z-30 h-public-header border-b bg-background/95 md:h-16">
+          <div className="public-container flex h-full flex-col justify-center gap-2 md:flex-row md:items-center md:justify-between md:gap-8">
             <Brand />
-            <nav aria-label="Public" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium sm:gap-x-6">
+            <nav aria-label="Public" className="flex items-center gap-2 whitespace-nowrap text-xs font-medium sm:gap-6 sm:text-sm">
               <Link href="/properties" className="hover:underline">Properties</Link>
               <Link href="/login" className="hover:underline">Manager login</Link>
-              <Link href="/request-a-visit" className={buttonVariants({ size: "lg", className: "rounded-4xl px-4" })}>Request a visit</Link>
+              <Link href="/properties" className={buttonVariants({ className: "rounded-full px-2 sm:px-4" })}>Request a visit</Link>
             </nav>
           </div>
         </header>
