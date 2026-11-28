@@ -15,9 +15,10 @@ export function MutationForm({ action, children, label, success, onSuccess }: {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     start(async () => {
-      const next = await action({}, form);
+      const next = await action({}, form).catch((): ManagerResult => ({ error: "Couldn’t save the change. Please try again." }));
       setResult(next);
       if (next.ok) { toast.success(success); onSuccess?.(next); }
+      else if (next.error) toast.error(next.error);
     });
   }}>
     <fieldset disabled={pending} className="space-y-4">{children(result.fields ?? {})}</fieldset>

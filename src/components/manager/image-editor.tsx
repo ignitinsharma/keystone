@@ -19,8 +19,8 @@ export function ImageEditor({ id, photos, cover }: { id: string; photos: { id: s
       for (const image of selected.slice(0, 8 - photos.length)) {
         setFile(image.name);
         const form = new FormData(); form.append("photo", image);
-        const result = await uploadPropertyImage(id, form);
-        if (!result.ok) { setError(`${image.name}: ${result.error}`); break; }
+        const result = await uploadPropertyImage(id, form).catch(() => ({ ok: false, error: "Couldn’t upload this photo." }));
+        if (!result.ok) { const message = result.error ?? "Couldn’t upload this photo."; setError(`${image.name}: ${message}`); toast.error(message); break; }
         toast.success(`${image.name} uploaded.`);
       }
       if (selected.length > 8 - photos.length) setError("Some files were skipped. A property can have up to eight photos.");
@@ -30,8 +30,9 @@ export function ImageEditor({ id, photos, cover }: { id: string; photos: { id: s
   function change(imageId: string, operation: string) {
     setError("");
     start(async () => {
-      const result = await changePropertyImage(id, imageId, operation);
-      if (result.ok) toast.success("Photos updated."); else setError(result.error ?? "Couldn’t update the photos.");
+      const result = await changePropertyImage(id, imageId, operation).catch(() => ({ ok: false, error: "Couldn’t update the photos." }));
+      if (result.ok) toast.success("Photos updated.");
+      else { const message = result.error ?? "Couldn’t update the photos."; setError(message); toast.error(message); }
     });
   }
 

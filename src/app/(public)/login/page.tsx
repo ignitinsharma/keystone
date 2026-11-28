@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Toaster } from "@/components/ui/sonner";
 import { LoginForm } from "@/components/public/login-form";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { loginPhoto } from "@/lib/property-photo";
@@ -8,9 +9,10 @@ export const metadata = { title: "Manager login" };
 export default function LoginPage() {
   return (
     <section className="public-container public-section grid items-center gap-8 md:grid-cols-login lg:gap-16">
+      <Toaster position="top-center" />
       <figure className="relative order-last min-h-56 overflow-hidden rounded-xl bg-secondary md:order-first md:min-h-144 md:self-stretch">
         <Image src={loginPhoto} alt="A modern home with full-height windows and a landscaped entrance" fill preload
-          sizes="(width < 768px) calc(100vw - 48px), (width < 1200px) 50vw, 574px" className="object-cover" />
+          sizes="(width < 48rem) calc(100vw - 3rem), (width < 75rem) 50vw, 36rem" className="object-cover" />
       </figure>
       <Card>
         <CardHeader className="gap-3">

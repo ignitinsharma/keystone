@@ -12,10 +12,10 @@ Use semantic utilities throughout the manager workspace, including dialogs, menu
 | Muted / secondary text | `#6B6259` | `muted-foreground` |
 | Line / borders | `#E9E1D8` | `border` |
 | Accent / coral | `#FF5A4F` | `primary` |
-| Accent hover | `#E8443A` | `primary-hover` |
+| Accent hover | `#EB5147` | `primary-hover` |
 | Accent soft | `#FFE9E6` | `accent` |
 | Success | `#2F9E6B` | `success` |
-| Warning | `#E8A33D` | `warning` |
+| Warning | `#BC791F` | `warning` |
 | Danger | `#D64545` | `destructive` |
 | Disabled text | `#756B61` | `disabled-foreground` |
 | Focus ring | `#6B6259` | `ring` |
@@ -24,7 +24,7 @@ Use semantic utilities throughout the manager workspace, including dialogs, menu
 
 - Pair status color with a label: Paid, Pending, Overdue, Open, In progress, Done. Use ink over success at 15%, warning at 20%, and danger at 15% for badges or 10% for inline errors.
 - Use a 1px `input` border (muted) on inputs and switch tracks; use a 2px `ring` outline with 4px offset on keyboard focus. Use `disabled-foreground` for disabled text.
-- Use ink on coral buttons; use outline or ghost for secondary actions. Secondary filled hover blends line with 5% ink. Use an ink-at-10% `overlay` for modal backdrops.
+- Use ink on coral buttons and the `input` boundary on outlined controls; use outline or ghost for secondary actions. Secondary filled hover blends line with 5% ink. Use an ink-at-10% `overlay` for modal backdrops.
 
 ## Type
 

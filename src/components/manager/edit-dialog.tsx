@@ -8,7 +8,7 @@ export function EditDialog({ label, description, primary, children }: { label: s
   const [open, setOpen] = useState(false);
   return <Dialog open={open} onOpenChange={setOpen}>
     <DialogTrigger render={<Button variant={primary ? "default" : "ghost"} size={primary ? "default" : "sm"} />}>{label}</DialogTrigger>
-    <DialogContent className="max-h-dvh overflow-y-auto"><DialogHeader><DialogTitle>{label}</DialogTitle><DialogDescription>{description}</DialogDescription></DialogHeader>
+    <DialogContent><DialogHeader><DialogTitle>{label}</DialogTitle><DialogDescription>{description}</DialogDescription></DialogHeader>
       {open && children(() => setOpen(false))}
     </DialogContent>
   </Dialog>;

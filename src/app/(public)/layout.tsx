@@ -12,9 +12,9 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           <div className="public-container flex h-full flex-col justify-center gap-2 md:flex-row md:items-center md:justify-between md:gap-8">
             <Brand />
             <nav aria-label="Public" className="flex items-center gap-2 whitespace-nowrap text-xs font-medium sm:gap-6 sm:text-sm">
-              <Link href="/properties" className="hover:underline">Properties</Link>
-              <Link href="/login" className="hover:underline">Manager login</Link>
-              <Link href="/properties" className={buttonVariants({ className: "rounded-full px-2 sm:px-4" })}>Request a visit</Link>
+              <Link href="/properties" className="inline-flex min-h-11 items-center hover:underline">Properties</Link>
+              <Link href="/login" className="inline-flex min-h-11 items-center hover:underline">Manager login</Link>
+              <Link href="/request-a-visit" className={buttonVariants({ size: "lg", className: "rounded-full px-2 sm:px-4" })}>Request a visit</Link>
             </nav>
           </div>
         </header>

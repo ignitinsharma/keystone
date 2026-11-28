@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useOptimistic, useRef, useTransition } from "react";
+import { useOptimistic, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -21,6 +21,7 @@ type Change = { id: string; paidAt: string | null };
 
 export function RentLedger({ rows, today, month, filter, query }: { rows: Row[]; today: string; month: string; filter: (typeof rentFilters)[number]; query: string }) {
   const busy = useRef(new Set<string>());
+  const [announcement, setAnnouncement] = useState("");
   const [, start] = useTransition();
   const [optimistic, change] = useOptimistic(rows, (previous, update: Change) => previous.map((row) => row.id !== update.id ? row : {
     ...row, paidAt: update.paidAt, status: paymentStatus({ ...row, status: update.paidAt ? "paid" : "pending" }, today),
@@ -29,14 +30,15 @@ export function RentLedger({ rows, today, month, filter, query }: { rows: Row[];
   function mark(id: string, paid: boolean) {
     if (busy.current.has(id)) return;
     busy.current.add(id);
+    setAnnouncement(paid ? "Updating payment to Paid." : "Updating payment to Unpaid.");
     start(async () => {
       change({ id, paidAt: paid ? new Date().toISOString() : null });
       try {
         const result = await setRentPaid(id, paid);
-        if (!result.ok) { toast.error(result.error ?? "Couldn’t update the payment."); return; }
+        if (!result.ok) { setAnnouncement("Payment update failed. The previous status was restored."); toast.error(result.error ?? "Couldn’t update the payment."); return; }
         if (paid) toast.success("Payment marked as paid.", { action: { label: "Undo", onClick: () => mark(id, false) } });
         else toast.success("Payment marked as unpaid.");
-      } catch { toast.error("Couldn’t update the payment. Please try again."); }
+      } catch { setAnnouncement("Payment update failed. The previous status was restored."); toast.error("Couldn’t update the payment. Please try again."); }
       finally { busy.current.delete(id); }
     });
   }
@@ -55,6 +57,7 @@ export function RentLedger({ rows, today, month, filter, query }: { rows: Row[];
     ["Collection rate", total ? `${Math.round(totals.paid.amount / total * 100)}%` : "—", "Share of scheduled rent"]];
 
   return <>
+    <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
     <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{stats.map(([label, value, note]) => <div key={label} className="rounded-xl border bg-card p-4">
       <dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-2 text-2xl/8 font-semibold tabular-nums">{value}</dd><dd className="text-xs text-muted-foreground">{note}</dd>
     </div>)}</dl>

@@ -14,7 +14,7 @@ export function InquiryPanel({ propertyId, title, rent }: { propertyId: string; 
       <p className="mb-4 mt-2 text-sm text-muted-foreground">Tell the manager when you’d like to see {title}.</p>
       <InquiryForm propertyId={propertyId} />
     </aside>
-    <div className="fixed inset-x-0 bottom-0 z-40 flex h-18 items-center justify-between gap-4 border-t bg-card px-6 lg:hidden">
+    <div className="inquiry-dock fixed inset-x-0 bottom-0 z-40 flex min-h-18 items-center justify-between gap-2 border-t bg-card px-6 lg:hidden">
       <p className="text-sm font-semibold tabular-nums">{price}</p>
       <Sheet>
         <SheetTrigger render={<Button />}>Request a visit</SheetTrigger>

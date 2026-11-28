@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 export function WorkspaceTabs({ label, items }: { label: string; items: { label: string; href: string; active: boolean; count?: number }[] }) {
   return <nav aria-label={label} className="flex flex-wrap gap-2 border-b pb-2">{items.map((item) =>
-    <Link key={item.href} href={item.href} aria-current={item.active ? "page" : undefined} className={cn("rounded-lg px-3 py-2 text-sm hover:bg-muted", item.active ? "bg-accent font-semibold" : "text-muted-foreground")}>
+    <Link key={item.href} href={item.href} aria-current={item.active ? "page" : undefined} className={cn("inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-sm hover:bg-muted", item.active ? "bg-accent font-semibold" : "text-muted-foreground")}>
       {item.label}{item.count !== undefined && <span className="ml-2 tabular-nums">{item.count}</span>}
     </Link>)}
   </nav>;

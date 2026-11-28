@@ -12,12 +12,15 @@ import { readInquiry, validateInquiry, type InquiryState, type InquiryValues } f
 const successMessage = "Request sent. We'll get back to you within one business day.";
 
 export function InquiryForm({ propertyId }: { propertyId: string }) {
-  const [state, action, pending] = useActionState(createInquiry.bind(null, propertyId), {});
+  const [state, action, pending] = useActionState<InquiryState, FormData>(async (_previous, form) => {
+    return createInquiry(propertyId, _previous, form).catch(() => ({ error: "Couldn’t send the request. Please try again." }));
+  }, {});
   const [clientErrors, setClientErrors] = useState<InquiryState["fields"]>();
   const id = useId();
   useEffect(() => {
     if (state.success) toast.success(successMessage);
-  }, [state.success]);
+    else if (state.error || state.fields) toast.error(state.error ?? "Check the highlighted fields.");
+  }, [state]);
 
   if (state.success) return <p role="status" className="rounded-lg bg-success/15 p-4 text-sm text-foreground">{successMessage}</p>;
 

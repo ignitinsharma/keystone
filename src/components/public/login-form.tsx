@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,6 +11,10 @@ export function LoginForm() {
   const [passwordState, passwordAction, passwordPending] = useActionState(signIn, {});
   const [demoState, demoAction, demoPending] = useActionState(demoLogin, {});
   const busy = passwordPending || demoPending;
+  useEffect(() => {
+    if (passwordState.error || passwordState.fields) toast.error(passwordState.error ?? "Check your email and password.");
+  }, [passwordState]);
+  useEffect(() => { if (demoState.error) toast.error(demoState.error); }, [demoState]);
 
   return (
     <div className="space-y-6">
