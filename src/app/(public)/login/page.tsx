@@ -4,7 +4,7 @@ import { LoginForm } from "@/components/public/login-form";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { loginPhoto } from "@/lib/property-photo";
 
-export const metadata = { title: "Manager login" };
+export const metadata = { title: "Manager login", description: "Sign in to the Keystone manager workspace or explore the demo.", robots: { index: false, follow: false } };
 
 export default function LoginPage() {
   return (

@@ -136,9 +136,10 @@
   @media (width >= 64rem) { body:has(.inquiry-dock) footer { margin-bottom: 0; } }
 
   @media (width < 64rem) {
-    :is([data-slot="button"], [data-slot="input"], [data-slot="dropdown-menu-item"], [data-slot="select-trigger"], button, select):not([type="hidden"]) { min-height: 2.75rem; }
+    :is([data-slot="button"], [data-slot="dropdown-menu-item"], [data-slot="select-trigger"], button, input, select):not([type="hidden"], [type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
     :is([data-slot="button"], [data-slot="dialog-close"], [data-slot="sheet-close"], button) { min-width: 2.75rem; }
   }
+  .bg-primary :focus-visible { outline-color: var(--foreground); }
   .hero-track { height: 200vh; }
   .hero-inner { position: sticky; top: 0; height: 100vh; }
   .hero-frame {

@@ -16,7 +16,8 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/properties/[slug]">): Promise<Metadata> {
   const home = await getPropertyBySlug((await params).slug);
   if (!home) notFound();
-  return { title: home.title, description: home.description, openGraph: { images: [{ url: home.coverImage, alt: home.title }] } };
+  const path = `/properties/${encodeURIComponent(home.slug)}`;
+  return { title: home.title, description: home.description, alternates: { canonical: path }, openGraph: { title: home.title, description: home.description, url: path, images: [{ url: home.coverImage, alt: home.title }] } };
 }
 
 export default async function PropertyPage({ params }: PageProps<"/properties/[slug]">) {

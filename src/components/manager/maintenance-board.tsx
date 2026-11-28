@@ -50,7 +50,7 @@ export default function MaintenanceBoard({ cards, showAll, baseHref, allHref }: 
     const status = maintenanceStatuses.find((value) => value === over?.id);
     if (status) move(String(active.id), status);
   }}>
-    <div className="grid snap-x snap-mandatory auto-cols-[minmax(75%,1fr)] grid-flow-col gap-4 overflow-x-auto pb-4 md:grid-flow-row md:grid-cols-3 md:overflow-visible">
+    <div className="grid snap-x snap-mandatory auto-cols-[minmax(75%,1fr)] grid-flow-col gap-4 overflow-x-auto pb-4 lg:grid-flow-row lg:grid-cols-3 lg:overflow-visible">
       {maintenanceStatuses.map((status) => {
         const rows = optimistic.filter((card) => card.status === status);
         const visible = status === "done" ? rows.toSorted((a, b) => b.completed - a.completed).slice(0, showAll ? undefined : 20) : rows;

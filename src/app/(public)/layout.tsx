@@ -14,7 +14,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             <nav aria-label="Public" className="flex items-center gap-2 whitespace-nowrap text-xs font-medium sm:gap-6 sm:text-sm">
               <Link href="/properties" className="inline-flex min-h-11 items-center hover:underline">Properties</Link>
               <Link href="/login" className="inline-flex min-h-11 items-center hover:underline">Manager login</Link>
-              <Link href="/request-a-visit" className={buttonVariants({ size: "lg", className: "rounded-full px-2 sm:px-4" })}>Request a visit</Link>
+              <Link href="/properties" className={buttonVariants({ size: "lg", className: "rounded-full px-2 sm:px-4" })}>Request a visit</Link>
             </nav>
           </div>
         </header>
@@ -25,7 +25,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
               <Brand />
               <p className="text-sm text-muted-foreground">Rental homes and the work behind them.</p>
             </div>
-            <Link href="/design" className="text-sm font-medium underline-offset-4 hover:underline">Design system</Link>
+            {process.env.NODE_ENV !== "production" && <Link href="/design" className="text-sm font-medium underline-offset-4 hover:underline">Design system</Link>}
           </div>
         </footer>
       </div>

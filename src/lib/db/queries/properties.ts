@@ -8,6 +8,13 @@ import { properties, propertyImages, units } from "../schema";
 const lifetime = { stale: 300, revalidate: 300, expire: 3600 };
 const visible = ne(properties.status, "draft");
 
+export async function getPublicPropertySlugs() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("properties");
+  return getDb().select({ slug: properties.slug }).from(properties).where(visible).orderBy(asc(properties.slug));
+}
+
 function listingSource() {
   const db = getDb();
   const metrics = db.select({ propertyId: units.propertyId, rent: min(units.rent).as("min_rent"),

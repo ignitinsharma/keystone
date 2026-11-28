@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { notFound } from "next/navigation";
 import { InteractiveExamples } from "@/components/design/review-components";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -40,6 +41,7 @@ function Sample({ title, children }: { title: string; children: React.ReactNode 
 }
 
 export default function DesignPage() {
+  if (process.env.NODE_ENV === "production") notFound();
   return (
     <div className="public-container public-section space-y-16">
       <div className="space-y-4">

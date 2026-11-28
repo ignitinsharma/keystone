@@ -29,7 +29,7 @@ export function PropertyForm({ property }: { property?: Property }) {
   return <div className="rounded-xl border bg-card p-6"><MutationForm action={property ? updateProperty.bind(null, property.id) : createProperty} label={property ? "Save property" : "Create property"} success={property ? "Property saved." : "Property created."}
     onSuccess={(result) => { if (!property && result.id) router.push(`/app/properties/${result.id}`); }}>
     {(errors) => <>
-      <div className="grid gap-4 sm:grid-cols-2">{textFields.map(([name, label, max]) => <Field key={name} name={name} label={label} error={errors[name]}>
+      <div className="grid gap-4 lg:grid-cols-2">{textFields.map(([name, label, max]) => <Field key={name} name={name} label={label} error={errors[name]}>
         {(attrs) => <Input {...attrs} maxLength={max} defaultValue={property?.[name]} />}
       </Field>)}
         <Field name="type" label="Type" error={errors.type}>{(attrs) => <select {...attrs} className={selectClass} defaultValue={property?.type ?? "apartment"}>{propertyTypes.map((type) => <option value={type} key={type}>{propertyTypeLabels[type]}</option>)}</select>}</Field>

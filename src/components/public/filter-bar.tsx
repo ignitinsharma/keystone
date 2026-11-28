@@ -62,9 +62,9 @@ export function FilterBar({ filters, options }: { filters: PropertyFilters; opti
           <SheetTrigger render={<Button variant="outline" />}><SlidersHorizontal aria-hidden="true" /> Filters{active.length ? ` (${active.length})` : ""}</SheetTrigger>
           <SheetContent side="bottom" className="max-h-dvh overflow-y-auto">
             <SheetHeader><SheetTitle>Filter properties</SheetTitle><SheetDescription>Choose a location, price range, or home type.</SheetDescription></SheetHeader>
-            <form className="grid grid-cols-2 gap-4 p-4" onSubmit={(event) => { event.preventDefault(); apply(event.currentTarget); setOpen(false); }}>
+             <form className="grid gap-4 p-4" onSubmit={(event) => { event.preventDefault(); apply(event.currentTarget); setOpen(false); }}>
               <FilterFields filters={filters} options={options} />
-              <Button type="submit" className="col-span-2">Apply</Button>
+               <Button type="submit">Apply</Button>
             </form>
           </SheetContent>
         </Sheet>

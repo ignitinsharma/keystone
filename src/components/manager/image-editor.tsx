@@ -45,7 +45,7 @@ export function ImageEditor({ id, photos, cover }: { id: string; photos: { id: s
     </div>
     {error && <p role="alert" className="rounded-lg bg-destructive/10 p-2 text-sm">{error}</p>}
     {!photos.length ? <p className="text-sm text-muted-foreground">Add a photo to set the property cover.</p> : <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{photos.map((photo, index) => <li key={photo.id} className="space-y-2 overflow-hidden rounded-xl border p-2">
-      <div className="relative aspect-4/3 overflow-hidden rounded-lg bg-secondary"><Image src={photo.url} alt={`Property photo ${index + 1}`} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" /></div>
+      <div className="relative aspect-4/3 overflow-hidden rounded-lg bg-secondary"><Image src={photo.url} alt={`Property photo ${index + 1}`} fill sizes="(min-width: 64rem) 25vw, 50vw" className="object-cover" /></div>
       <div className="flex flex-wrap gap-1"><Button size="sm" variant="outline" disabled={pending || photo.url === cover} onClick={() => change(photo.id, "cover")}>{photo.url === cover ? "Cover" : "Make cover"}</Button><Button size="sm" variant="ghost" disabled={pending} onClick={() => change(photo.id, "remove")}>Remove</Button>
         <Button size="sm" variant="ghost" disabled={pending || !index} aria-label={`Move photo ${index + 1} up`} onClick={() => change(photo.id, "up")}>Up</Button><Button size="sm" variant="ghost" disabled={pending || index === photos.length - 1} aria-label={`Move photo ${index + 1} down`} onClick={() => change(photo.id, "down")}>Down</Button></div>
     </li>)}</ul>}

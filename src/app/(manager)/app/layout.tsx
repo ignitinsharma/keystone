@@ -12,6 +12,8 @@ import { getNewInquiryCount } from "@/lib/db/queries/manager-inquiries";
 import { getOverdueCount } from "@/lib/db/queries/dashboard";
 import { getOpenMaintenanceCount } from "@/lib/db/queries/manager-maintenance";
 
+export const metadata = { robots: { index: false, follow: false } };
+
 export default function ManagerLayout({ children }: { children: React.ReactNode }) {
   const badges = {
     "/app/inquiries": <Suspense fallback={<BadgeSkeleton />}><NavCount kind="inquiries" /></Suspense>,
