@@ -16,13 +16,13 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/properties/[slug]">): Promise<Metadata> {
   const home = await getPropertyBySlug((await params).slug);
   if (!home) notFound();
-  return { title: home.title, description: home.description, openGraph: { images: [{ url: home.images[0]?.url ?? home.coverImage, alt: home.title }] } };
+  return { title: home.title, description: home.description, openGraph: { images: [{ url: home.coverImage, alt: home.title }] } };
 }
 
 export default async function PropertyPage({ params }: PageProps<"/properties/[slug]">) {
   const home = await getPropertyBySlug((await params).slug);
   if (!home) notFound();
-  const photos = home.images.length ? home.images.map(({ url }) => url) : [home.coverImage];
+  const photos = [...new Set([home.coverImage, ...home.images.map(({ url }) => url)])];
   return <article className="public-container space-y-8 pb-24 pt-8">
     <header className="space-y-4">
       <Link href="/properties" className="inline-flex items-center gap-2 text-sm font-medium hover:underline"><ArrowLeft aria-hidden="true" className="size-4" /> All properties</Link>

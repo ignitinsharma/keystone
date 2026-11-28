@@ -5,6 +5,7 @@ import { Brand } from "@/components/brand";
 import { ManagerNav, MobileManagerNav } from "@/components/manager/navigation";
 import { UserMenu } from "@/components/manager/user-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Toaster } from "@/components/ui/sonner";
 import { getWorkspaceSession } from "@/lib/auth/manager";
 
 export default function ManagerLayout({ children }: { children: React.ReactNode }) {
@@ -14,12 +15,13 @@ export default function ManagerLayout({ children }: { children: React.ReactNode 
       <aside className="sticky top-0 hidden h-dvh overflow-y-auto border-r border-sidebar-border bg-sidebar px-4 py-6 text-sidebar-foreground lg:block">
         <div className="mb-8 px-3"><Brand href="/app" /></div>
         <p className="eyebrow mb-3 px-3">Workspace</p>
-        <ManagerNav />
+        <Suspense fallback={<Skeleton className="h-48" />}><ManagerNav /></Suspense>
       </aside>
       <div className="min-w-0">
+        <Toaster position="top-center" />
         <header className="flex min-h-16 items-center justify-between gap-4 border-b bg-card px-4 sm:px-8">
           <div className="flex items-center gap-3">
-            <MobileManagerNav />
+            <Suspense fallback={<Skeleton className="size-8 lg:hidden" />}><MobileManagerNav /></Suspense>
             <span className="hidden text-sm font-medium sm:inline">Manager workspace</span>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
