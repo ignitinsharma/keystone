@@ -1,9 +1,32 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { Suspense } from "react";
 import { Brand } from "@/components/brand";
 import { ManagerNav, MobileManagerNav } from "@/components/manager/navigation";
+import { UserMenu } from "@/components/manager/user-menu";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getWorkspaceSession } from "@/lib/auth/manager";
 
 export default function ManagerLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<div role="status" className="space-y-3 p-8"><span className="sr-only">Loading manager workspace</span><Skeleton className="h-8 w-48" /><Skeleton className="h-24 w-full max-w-xl" /></div>}>
+      <ManagerWorkspace>{children}</ManagerWorkspace>
+    </Suspense>
+  );
+}
+
+async function ManagerWorkspace({ children }: { children: React.ReactNode }) {
+  const session = await getWorkspaceSession();
+  if (session.status !== "manager") {
+    return (
+      <main className="mx-auto max-w-xl space-y-4 px-6 py-16">
+        <h1 className="text-2xl/8 font-semibold">Manager workspace unavailable</h1>
+        <p className="text-muted-foreground">{session.status === "forbidden" ? "This account does not have manager access." : "We couldn’t load your workspace. Please try again shortly."}</p>
+        <UserMenu name="Account" />
+      </main>
+    );
+  }
+
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
       <a href="#manager-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-card focus:p-3">Skip to content</a>
@@ -16,9 +39,12 @@ export default function ManagerLayout({ children }: { children: React.ReactNode 
         <header className="flex min-h-16 items-center justify-between gap-4 border-b bg-card px-4 sm:px-8">
           <div className="flex items-center gap-3">
             <MobileManagerNav />
-            <span className="text-sm font-medium">Manager workspace</span>
+            <span className="hidden text-sm font-medium sm:inline">Manager workspace</span>
           </div>
-          <Link href="/" className="flex items-center gap-1 text-sm text-muted-foreground hover:underline">Public site <ArrowUpRight aria-hidden="true" className="size-4" /></Link>
+          <div className="flex items-center gap-2 sm:gap-4">
+            <Link href="/" className="flex items-center gap-1 text-sm text-muted-foreground hover:underline">Public site <ArrowUpRight aria-hidden="true" className="size-4" /></Link>
+            <UserMenu name={session.name} />
+          </div>
         </header>
         <main id="manager-content" className="p-4 sm:p-8" tabIndex={-1}>{children}</main>
       </div>
