@@ -1,7 +1,7 @@
 import postgres from "postgres";
 import { databaseUrl } from "../src/lib/db/connection";
 import { loadDbEnv } from "./db-env";
-import { dbErrorHint } from "./db-errors";
+import { dbErrorHint } from "../src/lib/db/errors";
 
 loadDbEnv();
 

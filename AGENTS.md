@@ -4,6 +4,8 @@ Before writing or editing any UI code, read DESIGN.md. If a token, pattern or co
 
 - Use pnpm, Next.js App Router, strict TypeScript, Tailwind, shadcn/ui, Motion, Lenis, Supabase, and Drizzle; add Recharts only when the phase calls for it.
 - Default to Server Components. Add `"use client"` only for interaction, hooks, or browser APIs. Validate Server Action mutations with Zod. Render photos with `next/image`.
+- Cache Components is enabled. Request-time values (dates, cookies, user data, live counts) must be read after `await connection()` or in a Suspense-wrapped dynamic component.
+  Cache public data with `'use cache'` plus `cacheLife`; route segment config like `revalidate` is not used.
 - Avoid `any`; narrow `unknown`. Keep files small and focused. Every data list needs an actionable empty state, a loading skeleton, and an error state.
 - Run `pnpm lint` and `pnpm build` before every commit. Use Conventional Commits. Never commit secrets or add paid services or APIs.
 

@@ -52,6 +52,7 @@ Load Fraunces and Inter via `next/font/google`. Use Fraunces only for public dis
 - Breakpoints: `sm` 640px, `md` 768px, `lg` 1024px, `xl` 1280px. Use the 8px spacing grid for layout.
 - Public: 1200px outer max width, 24px side gutters (32px at `lg`), 96px vertical section padding (128px at `lg`), left-aligned copy.
 - Manager: 248px sidebar at `lg`, Sheet below `lg`; center a 1280px max-width content area with 16px padding (32px at `sm`). Use 52px table rows.
+- Keep the manager shell visible while loading; use an 128×32px top-bar skeleton and 192×32px plus 96px-tall main-content skeletons.
 
 ## Components
 

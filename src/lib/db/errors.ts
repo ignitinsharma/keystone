@@ -1,4 +1,4 @@
-import { DatabaseConfigError } from "../src/lib/db/connection";
+import { DatabaseConfigError } from "./connection";
 
 const hints: Record<string, string> = {
   "28P01": "Password authentication failed. Check the database password and its URL encoding.",

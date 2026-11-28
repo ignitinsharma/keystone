@@ -1,16 +1,19 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { cache } from "react";
 import { z } from "zod";
-import { getDb } from "@/lib/db/client";
 import { profiles } from "@/lib/db/schema";
-import { createServerSupabase } from "@/lib/supabase/server";
 
 type WorkspaceSession =
   | { status: "manager"; name: string }
   | { status: "forbidden" | "unavailable" };
 
-export async function getWorkspaceSession(): Promise<WorkspaceSession> {
+// Deduplicate the menu and access guard within one render request only.
+export const getWorkspaceSession = cache(async (): Promise<WorkspaceSession> => {
+  await connection();
+  const { createServerSupabase } = await import("@/lib/supabase/server");
   const supabase = await createServerSupabase();
   if (!supabase) redirect("/login");
 
@@ -25,10 +28,11 @@ export async function getWorkspaceSession(): Promise<WorkspaceSession> {
   if (!id.success) redirect("/login");
 
   try {
+    const { getDb } = await import("@/lib/db/client");
     const [profile] = await getDb().select({ name: profiles.name, role: profiles.role })
       .from(profiles).where(eq(profiles.id, id.data)).limit(1);
     return profile?.role === "manager" ? { status: "manager", name: profile.name } : { status: "forbidden" };
   } catch {
     return { status: "unavailable" };
   }
-}
+});

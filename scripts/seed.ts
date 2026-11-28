@@ -6,7 +6,7 @@ import { inquiries, leases, maintenanceRequests, profiles, properties, propertyI
 import { makeAdminClient } from "../src/lib/supabase/admin-client";
 import { databaseUrl } from "../src/lib/db/connection";
 import { loadDbEnv } from "./db-env";
-import { dbErrorHint } from "./db-errors";
+import { dbErrorHint } from "../src/lib/db/errors";
 import { buildInquiries, buildLeases, buildMaintenance, buildPayments, tenantFixtures } from "./fixtures/occupancy";
 import { verifyPhotos } from "./fixtures/photos";
 import { listings } from "./fixtures/properties";

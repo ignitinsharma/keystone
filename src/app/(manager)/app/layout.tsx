@@ -9,25 +9,6 @@ import { getWorkspaceSession } from "@/lib/auth/manager";
 
 export default function ManagerLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<div role="status" className="space-y-3 p-8"><span className="sr-only">Loading manager workspace</span><Skeleton className="h-8 w-48" /><Skeleton className="h-24 w-full max-w-xl" /></div>}>
-      <ManagerWorkspace>{children}</ManagerWorkspace>
-    </Suspense>
-  );
-}
-
-async function ManagerWorkspace({ children }: { children: React.ReactNode }) {
-  const session = await getWorkspaceSession();
-  if (session.status !== "manager") {
-    return (
-      <main className="mx-auto max-w-xl space-y-4 px-6 py-16">
-        <h1 className="text-2xl/8 font-semibold">Manager workspace unavailable</h1>
-        <p className="text-muted-foreground">{session.status === "forbidden" ? "This account does not have manager access." : "We couldn’t load your workspace. Please try again shortly."}</p>
-        <UserMenu name="Account" />
-      </main>
-    );
-  }
-
-  return (
     <div className="min-h-dvh lg:grid lg:grid-cols-manager">
       <a href="#manager-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-card focus:p-3">Skip to content</a>
       <aside className="sticky top-0 hidden h-dvh overflow-y-auto border-r border-sidebar-border bg-sidebar px-4 py-6 text-sidebar-foreground lg:block">
@@ -43,11 +24,43 @@ async function ManagerWorkspace({ children }: { children: React.ReactNode }) {
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
             <Link href="/" className="flex items-center gap-1 text-sm text-muted-foreground hover:underline">Public site <ArrowUpRight aria-hidden="true" className="size-4" /></Link>
-            <UserMenu name={session.name} />
+            <Suspense fallback={<Skeleton className="h-8 w-32" />}>
+              <ManagerAccount />
+            </Suspense>
           </div>
         </header>
-        <main id="manager-content" className="mx-auto max-w-manager p-4 sm:p-8" tabIndex={-1}>{children}</main>
+        <main id="manager-content" className="mx-auto max-w-manager p-4 sm:p-8" tabIndex={-1}>
+          <Suspense fallback={<WorkspaceSkeleton />}>
+            <ManagerWorkspace>{children}</ManagerWorkspace>
+          </Suspense>
+        </main>
       </div>
     </div>
+  );
+}
+
+async function ManagerAccount() {
+  const session = await getWorkspaceSession();
+  return <UserMenu name={session.status === "manager" ? session.name : "Account"} />;
+}
+
+function WorkspaceSkeleton() {
+  return (
+    <div role="status" className="space-y-6">
+      <span className="sr-only">Loading manager workspace</span>
+      <Skeleton className="h-8 w-48" />
+      <Skeleton className="h-24 w-full max-w-xl" />
+    </div>
+  );
+}
+
+async function ManagerWorkspace({ children }: { children: React.ReactNode }) {
+  const session = await getWorkspaceSession();
+  if (session.status === "manager") return children;
+  return (
+    <section className="max-w-xl space-y-4">
+      <h1 className="text-2xl/8 font-semibold">Manager workspace unavailable</h1>
+      <p className="text-muted-foreground">{session.status === "forbidden" ? "This account does not have manager access." : "We couldn’t load your workspace. Please try again shortly."}</p>
+    </section>
   );
 }
