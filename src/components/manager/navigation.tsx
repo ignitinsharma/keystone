@@ -1,0 +1,59 @@
+"use client";
+
+import { Building2, LayoutDashboard, Menu, MessagesSquare, UsersRound, Wallet, Wrench } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+
+const items = [
+  { href: "/app", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/app/properties", label: "Properties", icon: Building2 },
+  { href: "/app/tenants", label: "Tenants", icon: UsersRound },
+  { href: "/app/rent", label: "Rent", icon: Wallet },
+  { href: "/app/maintenance", label: "Maintenance", icon: Wrench },
+  { href: "/app/inquiries", label: "Inquiries", icon: MessagesSquare },
+];
+
+export function ManagerNav({ onNavigate }: { onNavigate?: () => void }) {
+  const path = usePathname();
+
+  return (
+    <nav aria-label="Manager" className="space-y-1">
+      {items.map(({ href, label, icon: Icon }) => {
+        const active = path === href || (href !== "/app" && path.startsWith(`${href}/`));
+        return (
+          <Link key={href} href={href} aria-current={active ? "page" : undefined} onClick={onNavigate} className={cn(
+            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-muted",
+            active ? "bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent" : "text-muted-foreground",
+          )}>
+            <Icon aria-hidden="true" className="size-4" /> {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function MobileManagerNav() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="lg:hidden">
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger render={<Button variant="outline" size="icon" aria-label="Open manager navigation" />}>
+          <Menu aria-hidden="true" />
+        </SheetTrigger>
+        <SheetContent side="left" className="overflow-y-auto">
+          <SheetHeader>
+            <SheetTitle>Keystone workspace</SheetTitle>
+            <SheetDescription>Manager navigation</SheetDescription>
+          </SheetHeader>
+          <div className="px-4 pb-4"><ManagerNav onNavigate={() => setOpen(false)} /></div>
+        </SheetContent>
+      </Sheet>
+    </div>
+  );
+}

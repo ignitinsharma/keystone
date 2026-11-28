@@ -1,0 +1,128 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "lenis/dist/lenis.css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  color-scheme: light;
+  --ks-canvas: #FBF7F2;
+  --ks-surface: #FFFFFF;
+  --ks-ink: #1F1A17;
+  --ks-muted: #6B6259;
+  --ks-line: #E9E1D8;
+  --ks-accent: #FF5A4F;
+  --ks-accent-hover: #E8443A;
+  --ks-accent-soft: #FFE9E6;
+  --ks-success: #2F9E6B;
+  --ks-warning: #E8A33D;
+  --ks-danger: #D64545;
+
+  /* Override semantic roles in a future theme scope. */
+  --background: var(--ks-canvas);
+  --foreground: var(--ks-ink);
+  --card: var(--ks-surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--ks-accent);
+  --primary-hover: var(--ks-accent-hover);
+  --primary-foreground: var(--ks-ink);
+  --secondary: var(--ks-line);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--ks-canvas);
+  --muted-foreground: var(--ks-muted);
+  --accent: var(--ks-accent-soft);
+  --accent-foreground: var(--foreground);
+  --destructive: var(--ks-danger);
+  --success: var(--ks-success);
+  --warning: var(--ks-warning);
+  --border: var(--ks-line);
+  --input: var(--ks-line);
+  --ring: var(--ks-muted);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --radius: 12px;
+  --radius-card: 20px;
+  --radius-pill: 9999px;
+  --shadow-keystone: 0 1px 2px rgb(31 26 23 / 0.04), 0 8px 24px rgb(31 26 23 / 0.06);
+  --ease-keystone: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-fraunces);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: 8px;
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius-card);
+  --radius-4xl: var(--radius-pill);
+}
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-background font-sans text-foreground; }
+  :focus-visible { @apply outline-2 outline-offset-4 outline-ring; }
+}
+
+@layer components {
+  .public-container { @apply mx-auto w-full max-w-6xl px-6 lg:px-8; }
+  .public-section { @apply py-24 lg:py-32; }
+  .eyebrow { @apply text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase; }
+  .type-display { @apply font-heading text-[clamp(3rem,8vw,5rem)] leading-[1.02] tracking-tight; }
+  .type-page { @apply font-heading text-[clamp(2.25rem,5vw,3rem)] leading-[1.1] tracking-tight; }
+  .type-section { @apply font-heading text-[clamp(1.75rem,4vw,2.25rem)] leading-[1.15] tracking-tight; }
+}
+
+/* Normalize registry motion without changing its keyframes or interaction states. */
+@layer utilities {
+  [data-slot] {
+    transition-property: transform, translate, scale, rotate, opacity;
+    transition-timing-function: var(--ease-keystone);
+    animation-timing-function: var(--ease-keystone);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

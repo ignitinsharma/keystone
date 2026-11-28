@@ -1,0 +1,34 @@
+import Link from "next/link";
+import { Brand } from "@/components/brand";
+import { SmoothScroll } from "@/components/public/smooth-scroll";
+import { buttonVariants } from "@/components/ui/button";
+
+export default function PublicLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <SmoothScroll>
+      <div className="flex min-h-dvh flex-col">
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-card focus:p-3">Skip to content</a>
+        <header className="sticky top-0 z-30 border-b bg-background/95">
+          <div className="public-container flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-4">
+            <Brand />
+            <nav aria-label="Public" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium sm:gap-x-6">
+              <Link href="/properties" className="hover:underline">Properties</Link>
+              <Link href="/login" className="hover:underline">Manager login</Link>
+              <Link href="/request-a-visit" className={buttonVariants({ size: "lg", className: "rounded-4xl px-4" })}>Request a visit</Link>
+            </nav>
+          </div>
+        </header>
+        <main id="main-content" className="flex-1 scroll-mt-32" tabIndex={-1}>{children}</main>
+        <footer className="border-t bg-card">
+          <div className="public-container flex flex-wrap items-center justify-between gap-6 py-8">
+            <div className="space-y-2">
+              <Brand />
+              <p className="text-sm text-muted-foreground">Rental homes and the work behind them.</p>
+            </div>
+            <Link href="/design" className="text-sm font-medium underline-offset-4 hover:underline">Design system</Link>
+          </div>
+        </footer>
+      </div>
+    </SmoothScroll>
+  );
+}
