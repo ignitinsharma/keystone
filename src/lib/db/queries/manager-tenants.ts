@@ -18,8 +18,9 @@ export async function getManagerLeases() {
   const rows = await getDb().select({ id: leases.id, tenantId: leases.tenantId, tenant: tenants.name, property: properties.title,
     unit: units.label, startDate: leases.startDate, endDate: leases.endDate, monthlyRent: leases.monthlyRent, deposit: leases.deposit, status: leases.status })
     .from(leases).innerJoin(units, eq(units.id, leases.unitId)).innerJoin(properties, eq(properties.id, units.propertyId))
-    .innerJoin(tenants, eq(tenants.id, leases.tenantId)).where(eq(properties.ownerId, owner.id)).orderBy(desc(leases.startDate), asc(leases.id));
-  return rows.map((row) => ({ ...row, storedStatus: row.status, status: leaseStatus(row, today) }));
+    .leftJoin(tenants, and(eq(tenants.id, leases.tenantId), eq(tenants.ownerId, owner.id)))
+    .where(eq(properties.ownerId, owner.id)).orderBy(desc(leases.startDate), asc(leases.id));
+  return rows.map((row) => ({ ...row, tenant: row.tenant ?? "Unassigned tenant", storedStatus: row.status, status: leaseStatus(row, today) }));
 }
 
 export async function getManagerLeasePayments(id: unknown) {

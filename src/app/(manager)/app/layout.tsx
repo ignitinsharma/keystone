@@ -10,11 +10,13 @@ import { Toaster } from "@/components/ui/sonner";
 import { getWorkspaceSession } from "@/lib/auth/manager";
 import { getNewInquiryCount } from "@/lib/db/queries/manager-inquiries";
 import { getOverdueCount } from "@/lib/db/queries/dashboard";
+import { getOpenMaintenanceCount } from "@/lib/db/queries/manager-maintenance";
 
 export default function ManagerLayout({ children }: { children: React.ReactNode }) {
   const badges = {
     "/app/inquiries": <Suspense fallback={<BadgeSkeleton />}><NavCount kind="inquiries" /></Suspense>,
     "/app/rent": <Suspense fallback={<BadgeSkeleton />}><NavCount kind="rent" /></Suspense>,
+    "/app/maintenance": <Suspense fallback={<BadgeSkeleton />}><NavCount kind="maintenance" /></Suspense>,
   };
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-manager">
@@ -50,10 +52,14 @@ export default function ManagerLayout({ children }: { children: React.ReactNode 
 
 function BadgeSkeleton() { return <Skeleton className="ml-auto h-4 w-6 rounded-full" />; }
 
-async function NavCount({ kind }: { kind: "inquiries" | "rent" }) {
+const navCounts = {
+  inquiries: [getNewInquiryCount, "new inquiries"], rent: [getOverdueCount, "overdue payments"], maintenance: [getOpenMaintenanceCount, "open maintenance requests"],
+} as const;
+
+async function NavCount({ kind }: { kind: keyof typeof navCounts }) {
   await connection();
-  const count = await (kind === "rent" ? getOverdueCount() : getNewInquiryCount()).catch(() => 0);
-  const label = kind === "rent" ? "overdue payments" : "new inquiries";
+  const [query, label] = navCounts[kind];
+  const count = await query().catch(() => 0);
   return count ? <span className="ml-auto rounded-full bg-accent px-2 text-xs tabular-nums" aria-label={`${count} ${label}`}>{count}</span> : null;
 }
 

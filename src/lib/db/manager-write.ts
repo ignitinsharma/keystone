@@ -2,7 +2,6 @@ import "server-only";
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { getDb } from "./client";
 import { leases, maintenanceRequests, properties, rentPayments, units } from "./schema";
-import { leaseStatus, todayInIndia } from "@/lib/status";
 
 export type ManagerTx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
 export class ManagerWriteError extends Error {}
@@ -26,9 +25,8 @@ export async function lockOwnedUnit(tx: ManagerTx, id: string, owner: string) {
 export async function removeUnits(tx: ManagerTx, ids: string[]) {
   if (!ids.length) return;
   // The caller locks the units, preventing concurrent FK inserts while deletion is checked.
-  const linked = await tx.select({ id: leases.id, status: leases.status, endDate: leases.endDate }).from(leases).where(inArray(leases.unitId, ids)).for("update");
-  const today = todayInIndia();
-  if (linked.some((lease) => leaseStatus(lease, today) !== "ended")) throw new ManagerWriteError("End all active or expiring leases before deleting this item.");
+  const linked = await tx.select({ id: leases.id, status: leases.status }).from(leases).where(inArray(leases.unitId, ids)).for("update");
+  if (linked.some(({ status }) => status !== "ended")) throw new ManagerWriteError("End all active or expiring leases before deleting this item.");
   if (linked.length) {
     await tx.delete(rentPayments).where(inArray(rentPayments.leaseId, linked.map(({ id }) => id)));
     await tx.delete(leases).where(inArray(leases.id, linked.map(({ id }) => id)));

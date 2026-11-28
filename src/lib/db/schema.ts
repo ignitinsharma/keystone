@@ -100,6 +100,7 @@ export const maintenanceRequests = pgTable("maintenance_requests", {
   description: text("description").notNull(),
   priority: maintenancePriority("priority").notNull(),
   status: maintenanceStatus("status").notNull(),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
   createdAt: createdAt(),
 }, (t) => [index("maintenance_requests_unit_idx").on(t.unitId)]).enableRLS();
 

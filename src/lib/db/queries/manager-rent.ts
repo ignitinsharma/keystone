@@ -14,8 +14,8 @@ export async function getManagerRent(month: string) {
   const rows = await getDb().select({ id: rentPayments.id, tenant: tenants.name, property: properties.title, unit: units.label,
     dueDate: rentPayments.dueDate, amount: rentPayments.amount, status: rentPayments.status, paidAt: rentPayments.paidAt })
     .from(rentPayments).innerJoin(leases, eq(leases.id, rentPayments.leaseId)).innerJoin(units, eq(units.id, leases.unitId))
-    .innerJoin(properties, eq(properties.id, units.propertyId)).innerJoin(tenants, eq(tenants.id, leases.tenantId))
+    .innerJoin(properties, eq(properties.id, units.propertyId)).leftJoin(tenants, and(eq(tenants.id, leases.tenantId), eq(tenants.ownerId, owner.id)))
     .where(and(eq(properties.ownerId, owner.id), gte(rentPayments.dueDate, start), lte(rentPayments.dueDate, end)))
     .orderBy(asc(rentPayments.dueDate), asc(tenants.name), asc(rentPayments.id));
-  return rows.map((row) => ({ ...row, status: paymentStatus(row, today), paidAt: row.paidAt?.toISOString() ?? null }));
+  return rows.map((row) => ({ ...row, tenant: row.tenant ?? "Unassigned tenant", status: paymentStatus(row, today), paidAt: row.paidAt?.toISOString() ?? null }));
 }

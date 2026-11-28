@@ -57,10 +57,10 @@ export async function getOverduePayments() {
   const today = todayInIndia();
   const rows = await getDb().select({ id: rentPayments.id, name: tenants.name, property: properties.title, unit: units.label, amount: rentPayments.amount,
     dueDate: rentPayments.dueDate, status: rentPayments.status }).from(rentPayments)
-    .innerJoin(leases, eq(rentPayments.leaseId, leases.id)).innerJoin(tenants, eq(leases.tenantId, tenants.id))
+    .innerJoin(leases, eq(rentPayments.leaseId, leases.id)).leftJoin(tenants, and(eq(leases.tenantId, tenants.id), eq(tenants.ownerId, id)))
     .innerJoin(units, eq(leases.unitId, units.id)).innerJoin(properties, eq(units.propertyId, properties.id))
     .where(and(eq(properties.ownerId, id), ne(rentPayments.status, "paid"), lt(rentPayments.dueDate, today))).orderBy(asc(rentPayments.dueDate), asc(rentPayments.id)).limit(5);
-  return rows.filter((row) => paymentStatus(row, today) === "overdue").map((row) => ({ ...row, days: daysBetween(row.dueDate, today) }));
+  return rows.filter((row) => paymentStatus(row, today) === "overdue").map((row) => ({ ...row, name: row.name ?? "Unassigned tenant", days: daysBetween(row.dueDate, today) }));
 }
 
 export async function getRecentInquiries() {
