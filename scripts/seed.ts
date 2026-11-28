@@ -26,7 +26,7 @@ async function main() {
   }
 
   const env = parsed.data;
-  const photos = await verifyPhotos();
+  const photos = await verifyPhotos(listings.map(({ slug }) => slug));
   const admin = makeAdminClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
   const ownerId = await seedDemoAuth(admin, env.DEMO_MANAGER_EMAIL, env.DEMO_MANAGER_PASSWORD);
   await ensureBucket(admin);
@@ -40,8 +40,9 @@ async function main() {
       await tx.insert(profiles).values({ id: ownerId, name: demoName, role: "manager" })
         .onConflictDoUpdate({ target: profiles.id, set: { name: demoName, role: "manager" } });
 
-      const data = listings.map(({ occupied, baseRent, photos: positions, draft, ...listing }) => {
-        const images = photos(positions);
+      const data = listings.map(({ occupied, baseRent, draft, ...listing }) => {
+        const images = photos.get(listing.slug);
+        if (!images) throw new Error(`Missing verified gallery for ${listing.slug}.`);
         const status = draft ? "draft" : occupied === 3 ? "fully_occupied" : occupied ? "partially_occupied" : "available";
         return { listing: { ...listing, ownerId, coverImage: images[0], status } satisfies typeof properties.$inferInsert, images, occupied, baseRent };
       });
