@@ -1,19 +1,14 @@
-import { config } from "dotenv";
 import postgres from "postgres";
+import { databaseUrl } from "../src/lib/db/connection";
+import { loadDbEnv } from "./db-env";
+import { dbErrorHint } from "./db-errors";
 
-config({ path: ".env", quiet: true });
+loadDbEnv();
 
 const expected = ["profiles", "properties", "property_images", "units", "tenants", "leases", "rent_payments", "maintenance_requests", "inquiries"];
 
 async function main() {
-  const url = process.env.DATABASE_URL;
-  if (!url) {
-    console.error("DATABASE_URL is required.");
-    process.exitCode = 1;
-    return;
-  }
-
-  const sql = postgres(url, { prepare: false, max: 1, connect_timeout: 5 });
+  const sql = postgres(databaseUrl("DATABASE_URL"), { prepare: false, max: 1, connect_timeout: 10 });
   try {
     const rows = await sql<{ tablename: string; rowsecurity: boolean; policies: number }[]>`
       SELECT t.tablename, t.rowsecurity, count(p.policyname)::integer AS policies
@@ -25,13 +20,14 @@ async function main() {
     const byName = new Map(rows.map((row) => [row.tablename, row]));
     const results = expected.map((table) => ({ table, rls: byName.get(table)?.rowsecurity ?? false, policies: byName.get(table)?.policies ?? null }));
     console.table(results);
+    if (results.some((row) => row.policies === null)) console.error("[42P01] Required tables are missing. Run pnpm db:push first.");
     if (results.some((row) => !row.rls || row.policies !== 0)) process.exitCode = 1;
   } finally {
     await sql.end();
   }
 }
 
-main().catch(() => {
-  console.error("Could not check RLS. Verify the database connection.");
+main().catch((error: unknown) => {
+  console.error("RLS check failed: " + dbErrorHint(error, "Check DATABASE_URL and database access."));
   process.exitCode = 1;
 });

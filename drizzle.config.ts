@@ -1,12 +1,13 @@
-import { config } from "dotenv";
 import { defineConfig } from "drizzle-kit";
+import { loadDbEnv } from "./scripts/db-env";
+import { databaseUrl } from "./src/lib/db/connection";
 
-config({ path: ".env", quiet: true });
+loadDbEnv();
 
 export default defineConfig({
   schema: "./src/lib/db/schema.ts",
   out: "./drizzle",
   dialect: "postgresql",
   schemaFilter: ["public"],
-  dbCredentials: { url: process.env.DIRECT_URL ?? "" },
+  dbCredentials: { url: databaseUrl("DIRECT_URL") },
 });

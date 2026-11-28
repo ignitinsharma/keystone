@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "db:push": "drizzle-kit push",
+    "db:push": "tsx scripts/push-db.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:reset": "pnpm db:seed",
     "db:check-rls": "tsx scripts/check-rls.ts"
