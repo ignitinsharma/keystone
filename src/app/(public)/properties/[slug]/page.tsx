@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { InquiryPanel } from "@/components/public/inquiry-panel";
 import { PropertyFacts } from "@/components/public/property-facts";
 import { PropertyGallery } from "@/components/public/property-gallery";
 import { PropertyStatus } from "@/components/public/property-card";
@@ -29,6 +30,9 @@ export default async function PropertyPage({ params }: PageProps<"/properties/[s
       <div className="flex flex-wrap items-center gap-3"><p className="text-muted-foreground">{home.city} · {propertyTypeLabels[home.type]}</p><PropertyStatus status={home.status} /></div>
     </header>
     <PropertyGallery title={home.title} photos={photos} />
-    <PropertyFacts home={home} />
+    <div className="lg:grid lg:grid-cols-property-detail lg:gap-8">
+      <PropertyFacts home={home} />
+      <InquiryPanel propertyId={home.id} title={home.title} rent={home.rent} />
+    </div>
   </article>;
 }

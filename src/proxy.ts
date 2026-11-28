@@ -45,4 +45,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/login", "/app/:path*", "/properties/:slug"] };
+export const config = { matcher: ["/login", "/app/:path*", { source: "/properties/:slug", missing: [{ type: "header", key: "content-type" }] }] };

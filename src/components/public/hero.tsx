@@ -1,19 +1,24 @@
 "use client";
 
-import { useMotionValueEvent, useScroll, useTransform } from "motion/react";
-import { useRef, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+
+const HeroScroll = lazy(() => import("./hero-scroll"));
 
 export function PinnedHero({ photo, search }: { photo: ReactNode; search: ReactNode }) {
   const section = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
-  const fade = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
-  const progress = useTransform(scrollYProgress, [0, 0.6], [0, 1]);
-  useMotionValueEvent(progress, "change", (value) => frame.current?.style.setProperty("--hero-progress", String(value)));
-  useMotionValueEvent(fade, "change", (value) => heading.current?.style.setProperty("--hero-opacity", String(value)));
+  const [animate, setAnimate] = useState(false);
+  useEffect(() => {
+    const query = matchMedia("(prefers-reduced-motion: reduce)");
+    const start = () => { if (!query.matches) setAnimate(true); };
+    if (window.scrollY > 0) start();
+    window.addEventListener("scroll", start, { passive: true });
+    return () => window.removeEventListener("scroll", start);
+  }, []);
 
   return <section ref={section} className="hero-track">
+    {animate && <Suspense fallback={null}><HeroScroll section={section} frame={frame} heading={heading} /></Suspense>}
     <div className="hero-inner isolate grid items-end bg-background">
       <div ref={frame} className="hero-frame absolute inset-0 -z-10 overflow-hidden bg-foreground">
         {photo}

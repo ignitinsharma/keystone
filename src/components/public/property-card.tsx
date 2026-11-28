@@ -1,13 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
 import type { Listing } from "@/lib/db/queries/properties";
 import { bedroomLabel, formatINR } from "@/lib/format";
 import { propertyTypeLabels, publicStatusLabels } from "@/lib/public-properties";
 
 export function PropertyStatus({ status }: { status: Listing["status"] }) {
   if (status === "draft") return null;
-  return <Badge className={status === "available" ? "bg-success/15 text-foreground" : status === "partially_occupied" ? "bg-warning/20 text-foreground" : "bg-secondary text-foreground"}>{publicStatusLabels[status]}</Badge>;
+  const tint = status === "available" ? "bg-success/15" : status === "partially_occupied" ? "bg-warning/20" : "bg-secondary";
+  return <span className={`inline-flex rounded-full px-2 py-1 text-xs/4 font-medium text-foreground ${tint}`}>{publicStatusLabels[status]}</span>;
 }
 
 export function PropertyCard({ home, sizes }: { home: Listing; sizes: string }) {
