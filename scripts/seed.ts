@@ -92,7 +92,10 @@ async function main() {
         }),
       )).returning({ id: units.id, rent: units.rent, status: units.status });
 
-      const tenantRows = await tx.insert(tenants).values(tenantFixtures.map((tenant) => ({ ...tenant, ownerId }))).returning({ id: tenants.id });
+      // Assign ownership at insert, independently of whether the fixture receives a lease.
+      const tenantRows = await tx.insert(tenants).values(tenantFixtures.map((tenant) => ({ ...tenant, ownerId })))
+        .returning({ id: tenants.id, ownerId: tenants.ownerId });
+      if (tenantRows.some((tenant) => tenant.ownerId !== ownerId)) throw new Error("Every demo tenant must have the demo owner.");
       const leaseRows = await tx.insert(leases).values(buildLeases(today, unitRows, tenantRows.map(({ id }) => id)))
         .returning({ id: leases.id, monthlyRent: leases.monthlyRent, status: leases.status });
       const payments = buildPayments(today, leaseRows);

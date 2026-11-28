@@ -68,7 +68,10 @@ async function NavCount({ kind }: { kind: keyof typeof navCounts }) {
 async function ManagerAccount() {
   await connection();
   const session = await getWorkspaceSession();
-  return <UserMenu name={session.status === "manager" ? session.name : "Account"} />;
+  return <div className="flex flex-wrap items-center justify-end gap-2">
+    {session.status === "manager" && session.isDemo && <span className="whitespace-nowrap rounded-full bg-accent px-2 py-1 text-xs font-medium">Demo data</span>}
+    <UserMenu name={session.status === "manager" ? session.name : "Account"} />
+  </div>;
 }
 
 function WorkspaceSkeleton() {
