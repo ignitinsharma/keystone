@@ -17,7 +17,9 @@ const items = [
   { href: "/app/inquiries", label: "Inquiries", icon: MessagesSquare },
 ];
 
-export function ManagerNav({ onNavigate, inquiryBadge }: { onNavigate?: () => void; inquiryBadge?: ReactNode }) {
+type NavBadges = Partial<Record<"/app/inquiries" | "/app/rent" | "/app/maintenance", ReactNode>>;
+
+export function ManagerNav({ onNavigate, badges }: { onNavigate?: () => void; badges?: NavBadges }) {
   const path = usePathname();
 
   return (
@@ -29,7 +31,7 @@ export function ManagerNav({ onNavigate, inquiryBadge }: { onNavigate?: () => vo
             "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-muted",
             active ? "bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent" : "text-muted-foreground",
           )}>
-            <Icon aria-hidden="true" className="size-4" /> {label}{href === "/app/inquiries" && inquiryBadge}
+            <Icon aria-hidden="true" className="size-4" /> {label}{(href === "/app/inquiries" || href === "/app/rent" || href === "/app/maintenance") && badges?.[href]}
           </Link>
         );
       })}
@@ -37,7 +39,7 @@ export function ManagerNav({ onNavigate, inquiryBadge }: { onNavigate?: () => vo
   );
 }
 
-export function MobileManagerNav({ inquiryBadge }: { inquiryBadge?: ReactNode }) {
+export function MobileManagerNav({ badges }: { badges?: NavBadges }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -51,7 +53,7 @@ export function MobileManagerNav({ inquiryBadge }: { inquiryBadge?: ReactNode })
             <SheetTitle>Keystone workspace</SheetTitle>
             <SheetDescription>Manager navigation</SheetDescription>
           </SheetHeader>
-          <div className="px-4 pb-4"><ManagerNav onNavigate={() => setOpen(false)} inquiryBadge={inquiryBadge} /></div>
+          <div className="px-4 pb-4"><ManagerNav onNavigate={() => setOpen(false)} badges={badges} /></div>
         </SheetContent>
       </Sheet>
     </div>

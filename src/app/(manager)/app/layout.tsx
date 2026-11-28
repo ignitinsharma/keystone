@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { ArrowUpRight } from "lucide-react";
 import { Suspense } from "react";
 import { Brand } from "@/components/brand";
@@ -8,22 +9,26 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Toaster } from "@/components/ui/sonner";
 import { getWorkspaceSession } from "@/lib/auth/manager";
 import { getNewInquiryCount } from "@/lib/db/queries/manager-inquiries";
+import { getOverdueCount } from "@/lib/db/queries/dashboard";
 
 export default function ManagerLayout({ children }: { children: React.ReactNode }) {
-  const badge = <Suspense fallback={null}><InquiryBadge /></Suspense>;
+  const badges = {
+    "/app/inquiries": <Suspense fallback={<BadgeSkeleton />}><NavCount kind="inquiries" /></Suspense>,
+    "/app/rent": <Suspense fallback={<BadgeSkeleton />}><NavCount kind="rent" /></Suspense>,
+  };
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-manager">
       <a href="#manager-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-card focus:p-3">Skip to content</a>
       <aside className="sticky top-0 hidden h-dvh overflow-y-auto border-r border-sidebar-border bg-sidebar px-4 py-6 text-sidebar-foreground lg:block">
         <div className="mb-8 px-3"><Brand href="/app" /></div>
         <p className="eyebrow mb-3 px-3">Workspace</p>
-        <Suspense fallback={<Skeleton className="h-48" />}><ManagerNav inquiryBadge={badge} /></Suspense>
+        <Suspense fallback={<Skeleton className="h-48" />}><ManagerNav badges={badges} /></Suspense>
       </aside>
       <div className="min-w-0">
         <Toaster position="top-center" />
         <header className="flex min-h-16 items-center justify-between gap-4 border-b bg-card px-4 sm:px-8">
           <div className="flex items-center gap-3">
-            <Suspense fallback={<Skeleton className="size-8 lg:hidden" />}><MobileManagerNav inquiryBadge={badge} /></Suspense>
+            <Suspense fallback={<Skeleton className="size-8 lg:hidden" />}><MobileManagerNav badges={badges} /></Suspense>
             <span className="hidden text-sm font-medium sm:inline">Manager workspace</span>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
@@ -43,12 +48,17 @@ export default function ManagerLayout({ children }: { children: React.ReactNode 
   );
 }
 
-async function InquiryBadge() {
-  const count = await getNewInquiryCount().catch(() => 0);
-  return count ? <span className="ml-auto rounded-full bg-accent px-2 text-xs tabular-nums" aria-label={`${count} new inquiries`}>{count}</span> : null;
+function BadgeSkeleton() { return <Skeleton className="ml-auto h-4 w-6 rounded-full" />; }
+
+async function NavCount({ kind }: { kind: "inquiries" | "rent" }) {
+  await connection();
+  const count = await (kind === "rent" ? getOverdueCount() : getNewInquiryCount()).catch(() => 0);
+  const label = kind === "rent" ? "overdue payments" : "new inquiries";
+  return count ? <span className="ml-auto rounded-full bg-accent px-2 text-xs tabular-nums" aria-label={`${count} ${label}`}>{count}</span> : null;
 }
 
 async function ManagerAccount() {
+  await connection();
   const session = await getWorkspaceSession();
   return <UserMenu name={session.status === "manager" ? session.name : "Account"} />;
 }
@@ -64,6 +74,7 @@ function WorkspaceSkeleton() {
 }
 
 async function ManagerWorkspace({ children }: { children: React.ReactNode }) {
+  await connection();
   const session = await getWorkspaceSession();
   if (session.status === "manager") return children;
   return (
