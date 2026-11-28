@@ -92,6 +92,13 @@ Load Fraunces and Inter via `next/font/google`. Use Fraunces only for public dis
 - **Dates:** Format as en-IN, day abbreviated-month year (28 Nov 2026).
 - **Summary stat strip:** Use a responsive row of KPI cards with tabular values and supporting counts.
 - **Destructive confirmation:** Use the manager Dialog with a named target, consequences, Cancel, and a labeled destructive action.
+- **Mobile controls:** Keep touch targets at least 44px, stack form fields on narrow screens, and keep dialogs and Sheets scrollable inside the viewport.
+- **Mobile tables:** Scroll inside the table region, keep the first column readable, and leave the page itself free of horizontal scrolling.
+- **Accessibility:** Place a keyboard-visible skip link before navigation, use one page H1, and announce optimistic changes and action errors in a live region.
+- **Contrast:** Body text meets 4.5:1; large text, control outlines and focus indicators meet 3:1. Subtle decorative dividers do not define an interactive boundary.
+- **Recovery:** Use a short plain-language error, a Try again button, and clear navigation links on not-found pages.
+- **Social preview:** Use the Keystone mark and name on canvas, with ink text and a coral accent.
+- **Demo indicator:** Use a small, text-labeled accent badge in the manager top bar.
 
 ## Don't
 

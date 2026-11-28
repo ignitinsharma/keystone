@@ -2,7 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/manager/page-header";
-import { RevenueChart } from "@/components/manager/revenue-chart";
+import { RevenueChartLoader } from "@/components/manager/revenue-chart-loader";
 import { StatusBadge } from "@/components/manager/status-badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getManagerKpis, getOverduePayments, getRecentInquiries, getRevenueHistory } from "@/lib/db/queries/dashboard";
@@ -38,7 +38,7 @@ async function Revenue() {
   await connection();
   const data = [...await getRevenueHistory()];
   return <section className={surface}><h2 className="text-xl/7 font-semibold">Revenue</h2><p className="text-sm text-muted-foreground">Rent collected over the last six months</p>
-    {data.some(({ amount }) => amount > 0) ? <RevenueChart data={data} /> : <p className="text-sm">Paid rent will appear here when you record your first payment.</p>}
+    {data.some(({ amount }) => amount > 0) ? <RevenueChartLoader data={data} /> : <p className="text-sm">Paid rent will appear here when you record your first payment.</p>}
   </section>;
 }
 

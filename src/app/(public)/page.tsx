@@ -25,7 +25,7 @@ async function Landing() {
   const [homes, cities, stats, options] = await Promise.all([getFeaturedProperties(6), getCityStats(), getSiteStats(), getFilterOptions()]);
   const hero = homes[0];
   return <>
-    <PinnedHero photo={hero && <Image src={hero.coverImage} alt={`${hero.title} in ${hero.city}`} fill preload sizes="100vw" className="object-cover" />} search={<SearchPill options={options} />} />
+    <PinnedHero photo={hero && <Image src={hero.coverImage} alt={`${hero.title} in ${hero.city}`} fill preload quality={75} sizes="100vw" className="object-cover" />} search={<SearchPill options={options} />} />
     <section className="public-container public-section space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4"><div className="space-y-2"><p className="eyebrow">Recently listed</p><h2 className="type-section">Featured homes</h2></div><Link href="/properties" className={buttonVariants({ variant: "outline" })}>View all homes <ArrowUpRight aria-hidden="true" /></Link></div>
       {homes.length ? <RevealRail>{homes.map((home) => <li key={home.slug} className="w-72 shrink-0 snap-start sm:w-80"><PropertyCard home={home} sizes="(min-width: 640px) 320px, 288px" /></li>)}</RevealRail> : <p>No homes are published yet. Check back soon.</p>}
