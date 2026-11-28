@@ -87,6 +87,11 @@ Load Fraunces and Inter via `next/font/google`. Use Fraunces only for public dis
 - **Upload:** Dashed 1px input border, 24px padding, click or drop JPEG/PNG/WebP; show each filename and its upload state, at most 8 photos.
 - **Badges:** Property Draft and Fully occupied use line, Available success/15%, Partially occupied warning/20%; inquiry New accent soft, Contacted warning/20%, Closed line; always use ink and a text label.
 - **Manager dialogs and Sheets:** Use the surface, line border, 20px radius for dialogs, and a scrollable body; destructive confirmations name the item and the records affected.
+- **Kanban board:** Three columns on desktop, horizontal snap scrolling on mobile; show headings with counts and cards with title, property/unit, priority label, and age; animate no card properties except drag transform.
+- **Tabs:** Use wrapping URL links with a visible selected state and counts when filtering by status.
+- **Dates:** Format as en-IN, day abbreviated-month year (28 Nov 2026).
+- **Summary stat strip:** Use a responsive row of KPI cards with tabular values and supporting counts.
+- **Destructive confirmation:** Use the manager Dialog with a named target, consequences, Cancel, and a labeled destructive action.
 
 ## Don't
 

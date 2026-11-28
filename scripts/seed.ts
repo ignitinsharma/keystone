@@ -92,7 +92,7 @@ async function main() {
         }),
       )).returning({ id: units.id, rent: units.rent, status: units.status });
 
-      const tenantRows = await tx.insert(tenants).values(tenantFixtures).returning({ id: tenants.id });
+      const tenantRows = await tx.insert(tenants).values(tenantFixtures.map((tenant) => ({ ...tenant, ownerId }))).returning({ id: tenants.id });
       const leaseRows = await tx.insert(leases).values(buildLeases(today, unitRows, tenantRows.map(({ id }) => id)))
         .returning({ id: leases.id, monthlyRent: leases.monthlyRent, status: leases.status });
       const payments = buildPayments(today, leaseRows);

@@ -62,12 +62,14 @@ export const units = pgTable("units", {
 
 export const tenants = pgTable("tenants", {
   id: id(),
+  ownerId: uuid("owner_id").references(() => profiles.id),
+  archivedAt: timestamp("archived_at", { withTimezone: true }),
   name: text("name").notNull(),
   email: text("email").notNull(),
   phone: text("phone").notNull(),
   avatarUrl: text("avatar_url"),
   createdAt: createdAt(),
-}).enableRLS();
+}, (t) => [index("tenants_owner_idx").on(t.ownerId)]).enableRLS();
 
 export const leases = pgTable("leases", {
   id: id(),

@@ -16,5 +16,9 @@ export async function writeManager(run: () => Promise<ManagerResult | void>): Pr
 
 export function refreshProperties() {
   updateTag("properties");
+  refreshWorkspace();
+}
+
+export function refreshWorkspace() {
   revalidatePath("/app", "layout");
 }
