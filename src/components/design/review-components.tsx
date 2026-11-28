@@ -35,7 +35,7 @@ export function InteractiveExamples() {
             <DropdownMenuItem onClick={() => toast("Listing saved for this preview.")}>Save listing</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <Button variant="outline" onClick={() => toast.success("Visit details reviewed.")}>Show toast</Button>
+        <Button variant="outline" onClick={() => toast.success("Done: Visit details reviewed.")}>Show toast</Button>
       </div>
       <div className="grid gap-6 sm:grid-cols-2">
         <Tabs defaultValue="overview">

@@ -1,5 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="15" fill="#FF5A4F"/>
-  <path d="M14 16h36l-7 32H21z" fill="#1F1A17"/>
-  <path d="M27 23v18m0-8 11-10M30 31l9 10" fill="none" stroke="#FBF7F2" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/>
+  <defs>
+    <mask id="mark">
+      <path d="M8 10h48L47 54H17z" fill="white"/>
+      <path d="M26 22v20m0-9 12-11M30 31l10 11" fill="none" stroke="black" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/>
+    </mask>
+  </defs>
+  <rect width="64" height="64" fill="currentColor" mask="url(#mark)"/>
 </svg>

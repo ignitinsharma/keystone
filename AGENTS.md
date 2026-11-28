@@ -1,3 +1,12 @@
+Before writing or editing any UI code, read DESIGN.md. If a token, pattern or component you need is not in DESIGN.md, add it to DESIGN.md first, in the same commit. Never hardcode hex colors or arbitrary px values in components; use the semantic tokens. Your final report must list which DESIGN.md rules you applied.
+
+# Keystone
+
+- Use pnpm, Next.js App Router, strict TypeScript, Tailwind, shadcn/ui, Motion, Lenis, Supabase, and Drizzle; add Recharts only when the phase calls for it.
+- Default to Server Components. Add `"use client"` only for interaction, hooks, or browser APIs. Validate Server Action mutations with Zod. Render photos with `next/image`.
+- Avoid `any`; narrow `unknown`. Keep files small and focused. Every data list needs an actionable empty state, a loading skeleton, and an error state.
+- Run `pnpm lint` and `pnpm build` before every commit. Use Conventional Commits. Never commit secrets or add paid services or APIs.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
@@ -7,12 +16,3 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
-
-# Keystone
-
-- **UI:** Always read [DESIGN.md](DESIGN.md) before touching UI. Render every photo with `next/image`.
-- **Stack:** Use pnpm, Next.js App Router, strict TypeScript, Tailwind, shadcn/ui, Motion, and Lenis. Supabase, Drizzle, and Recharts are planned for later phases; add them only when the phase calls for them.
-- **Boundaries:** Use Server Components by default. Add `"use client"` only where interaction, hooks, or browser APIs require it. Put mutations in Server Actions and validate input with Zod.
-- **Code:** Avoid `any`; use explicit types or narrow `unknown`. Keep files small and focused. Every data list needs an actionable empty state, a loading skeleton, and an error state.
-- **Commits:** Run `pnpm lint` and `pnpm build` before every commit. Use Conventional Commits and never commit secrets.
-- **Cost:** Keep the app runnable on free tiers. Do not add paid services or paid APIs.

@@ -28,7 +28,7 @@ async function ManagerWorkspace({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-manager">
       <a href="#manager-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-card focus:p-3">Skip to content</a>
       <aside className="sticky top-0 hidden h-dvh overflow-y-auto border-r border-sidebar-border bg-sidebar px-4 py-6 text-sidebar-foreground lg:block">
         <div className="mb-8 px-3"><Brand href="/app" /></div>
@@ -46,7 +46,7 @@ async function ManagerWorkspace({ children }: { children: React.ReactNode }) {
             <UserMenu name={session.name} />
           </div>
         </header>
-        <main id="manager-content" className="p-4 sm:p-8" tabIndex={-1}>{children}</main>
+        <main id="manager-content" className="mx-auto max-w-manager p-4 sm:p-8" tabIndex={-1}>{children}</main>
       </div>
     </div>
   );

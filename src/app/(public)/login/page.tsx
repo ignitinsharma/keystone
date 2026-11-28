@@ -7,10 +7,10 @@ export const metadata = { title: "Manager login" };
 
 export default function LoginPage() {
   return (
-    <section className="public-container public-section grid items-center gap-8 md:grid-cols-[1.15fr_1fr] lg:gap-16">
+    <section className="public-container public-section grid items-center gap-8 md:grid-cols-login lg:gap-16">
       <figure className="relative order-last min-h-56 overflow-hidden rounded-xl bg-secondary md:order-first md:min-h-144 md:self-stretch">
         <Image src={loginPhoto} alt="A modern home with full-height windows and a landscaped entrance" fill preload
-          sizes="(max-width: 767px) calc(100vw - 48px), (max-width: 1152px) 50vw, 560px" className="object-cover" />
+          sizes="(width < 768px) calc(100vw - 48px), (width < 1200px) 50vw, 574px" className="object-cover" />
       </figure>
       <Card>
         <CardHeader className="gap-3">

@@ -18,6 +18,8 @@
   --ks-success: #2F9E6B;
   --ks-warning: #E8A33D;
   --ks-danger: #D64545;
+  --ks-disabled: #756B61;
+  --ks-focus: var(--ks-muted);
 
   /* Override semantic roles in a future theme scope. */
   --background: var(--ks-canvas);
@@ -39,8 +41,9 @@
   --success: var(--ks-success);
   --warning: var(--ks-warning);
   --border: var(--ks-line);
-  --input: var(--ks-line);
-  --ring: var(--ks-muted);
+  --input: var(--ks-muted);
+  --ring: var(--ks-focus);
+  --overlay: color-mix(in srgb, var(--ks-ink) 10%, transparent);
   --sidebar: var(--card);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
@@ -53,7 +56,7 @@
   --radius-card: 20px;
   --radius-pill: 9999px;
   --shadow-keystone: 0 1px 2px rgb(31 26 23 / 0.04), 0 8px 24px rgb(31 26 23 / 0.06);
-  --ease-keystone: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-keystone-hover: 0 2px 4px rgb(31 26 23 / 0.06), 0 12px 32px rgb(31 26 23 / 0.08);
 }
 
 @theme inline {
@@ -69,6 +72,7 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
+  --color-secondary-hover: color-mix(in oklch, var(--secondary), var(--foreground) 5%);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
@@ -80,6 +84,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-disabled-foreground: var(--ks-disabled);
+  --color-overlay: var(--overlay);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -95,6 +101,13 @@
   --radius-4xl: var(--radius-pill);
 }
 
+@theme {
+  --ease-keystone: cubic-bezier(0.22, 1, 0.36, 1);
+  --container-public: 75rem;
+  --container-manager: 80rem;
+  --spacing-table-row: 3.25rem;
+}
+
 @layer base {
   * { @apply border-border; }
   body { @apply bg-background font-sans text-foreground; }
@@ -102,13 +115,23 @@
 }
 
 @layer components {
-  .public-container { @apply mx-auto w-full max-w-6xl px-6 lg:px-8; }
+  [data-slot="card"] { --card-spacing: --spacing(6); }
+  [data-slot="card"][data-size="sm"] { --card-spacing: --spacing(4); }
+  .public-container { @apply mx-auto w-full max-w-public px-6 lg:px-8; }
   .public-section { @apply py-24 lg:py-32; }
   .eyebrow { @apply text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase; }
   .type-display { @apply font-heading text-[clamp(3rem,8vw,5rem)] leading-[1.02] tracking-tight; }
   .type-page { @apply font-heading text-[clamp(2.25rem,5vw,3rem)] leading-[1.1] tracking-tight; }
   .type-section { @apply font-heading text-[clamp(1.75rem,4vw,2.25rem)] leading-[1.15] tracking-tight; }
+  .brand-mark { clip-path: polygon(0 10%, 100% 10%, 80% 90%, 20% 90%); }
 }
+
+@utility grid-cols-manager { grid-template-columns: 15.5rem minmax(0, 1fr); }
+@utility grid-cols-login { grid-template-columns: 1.15fr 1fr; }
+@utility max-w-dialog { max-width: calc(100% - 2rem); }
+@utility card-action-columns { grid-template-columns: 1fr auto; }
+@utility shadow-keystone { box-shadow: var(--shadow-keystone); }
+@utility shadow-keystone-hover { box-shadow: var(--shadow-keystone-hover); }
 
 /* Normalize registry motion without changing its keyframes or interaction states. */
 @layer utilities {
@@ -118,6 +141,13 @@
     animation-timing-function: var(--ease-keystone);
   }
 }
+
+/* Sonner injects unlayered rules at runtime. Override its visual defaults here. */
+.toaster[data-sonner-toaster] { transition: transform 250ms var(--ease-keystone); }
+.toaster [data-sonner-toast] { transition: transform 250ms var(--ease-keystone), opacity 250ms var(--ease-keystone); }
+.toaster [data-sonner-toast][data-styled="true"] { box-shadow: var(--shadow-keystone); }
+.toaster [data-sonner-toast]:focus-visible,
+.toaster [data-close-button]:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
