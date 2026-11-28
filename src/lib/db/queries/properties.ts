@@ -1,6 +1,6 @@
 import "server-only";
 import { and, asc, count, countDistinct, desc, eq, gte, ilike, lte, max, min, ne, or, sql } from "drizzle-orm";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import type { PropertyFilters } from "@/lib/public-properties";
 import { getDb } from "../client";
 import { properties, propertyImages, units } from "../schema";
@@ -25,12 +25,14 @@ export type Listing = Awaited<ReturnType<typeof getFeaturedProperties>>[number];
 export async function getFeaturedProperties(limit: number) {
   "use cache";
   cacheLife(lifetime);
+  cacheTag("properties");
   return listingSource().items.where(visible).orderBy(desc(properties.createdAt), asc(properties.slug)).limit(limit);
 }
 
 export async function getCityStats() {
   "use cache";
   cacheLife(lifetime);
+  cacheTag("properties");
   return getDb().select({ city: properties.city, total: count(),
     coverImage: sql<string>`(array_agg(${properties.coverImage} ORDER BY ${properties.createdAt} DESC, ${properties.slug}))[1]` })
     .from(properties).where(visible).groupBy(properties.city).orderBy(asc(properties.city));
@@ -39,6 +41,7 @@ export async function getCityStats() {
 export async function getSiteStats() {
   "use cache";
   cacheLife(lifetime);
+  cacheTag("properties");
   const [stats] = await getDb().select({ properties: countDistinct(properties.id), units: count(units.id), cities: countDistinct(properties.city) })
     .from(properties).leftJoin(units, eq(properties.id, units.propertyId)).where(visible);
   return stats;
@@ -47,6 +50,7 @@ export async function getSiteStats() {
 export async function searchProperties(filters: PropertyFilters) {
   "use cache";
   cacheLife(lifetime);
+  cacheTag("properties");
   const { db, items, metrics } = listingSource();
   const q = filters.q ? `%${filters.q.replace(/[\\%_]/g, "\\$&")}%` : undefined;
   const where = and(visible, filters.city ? eq(properties.city, filters.city) : undefined,
@@ -66,6 +70,7 @@ export async function searchProperties(filters: PropertyFilters) {
 export async function getFilterOptions() {
   "use cache";
   cacheLife(lifetime);
+  cacheTag("properties");
   const { db, metrics } = listingSource();
   const [options, [rent]] = await Promise.all([
     db.selectDistinct({ city: properties.city, type: properties.type }).from(properties).where(visible).orderBy(asc(properties.city), asc(properties.type)),
@@ -77,6 +82,7 @@ export async function getFilterOptions() {
 export async function getPropertyBySlug(slug: string) {
   "use cache";
   cacheLife(lifetime);
+  cacheTag("properties", `property:${slug.slice(0, 180)}`);
   const db = getDb();
   const [home] = await db.select({ id: properties.id, slug: properties.slug, title: properties.title, city: properties.city,
     state: properties.state, address: properties.address, lat: properties.lat, lng: properties.lng, coverImage: properties.coverImage,

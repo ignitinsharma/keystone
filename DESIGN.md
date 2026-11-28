@@ -77,6 +77,17 @@ Load Fraunces and Inter via `next/font/google`. Use Fraunces only for public dis
 - **Discovery cards:** Featured rail uses 288px snap cards, 320px at 640px, with 24px gaps; city tiles use 4:3 crops and scale the photo to 1.03 on hover over 250ms.
 - **Landing typography and CTA:** Use 48px/48px numerals for steps and totals; set the owner CTA on coral with ink text and 48px vertical padding.
 
+## Manager workspace
+
+- **Page header:** 24px/32px Inter semibold title, 14px muted description and right-aligned actions that wrap below the title on narrow screens.
+- **Data table:** 52px rows, sticky surface header, canvas hover, 1px line dividers, right-aligned tabular numbers and a scroll container up to 480px high.
+- **KPI:** Surface with a line border and 16px padding; muted 14px label, 24px/32px tabular value and 12px supporting text.
+- **Chart:** 256px-high bar chart, coral for revenue and muted axis text; no gridlines; provide a text summary and monthly values to screen readers.
+- **Form field:** Label above the 12px-radius control and danger-tinted error below, paired with text and connected by `aria-describedby`.
+- **Upload:** Dashed 1px input border, 24px padding, click or drop JPEG/PNG/WebP; show each filename and its upload state, at most 8 photos.
+- **Badges:** Property Draft and Fully occupied use line, Available success/15%, Partially occupied warning/20%; inquiry New accent soft, Contacted warning/20%, Closed line; always use ink and a text label.
+- **Manager dialogs and Sheets:** Use the surface, line border, 20px radius for dialogs, and a scrollable body; destructive confirmations name the item and the records affected.
+
 ## Don't
 
 - No gradients (including purple or blue) except photo overlays; no glassmorphism or emoji icons. Use Lucide icons.

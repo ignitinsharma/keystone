@@ -7,6 +7,7 @@ Before writing or editing any UI code, read DESIGN.md. If a token, pattern or co
 - Cache Components is enabled. Request-time values (dates, cookies, user data, live counts) must be read after `await connection()` or in a Suspense-wrapped dynamic component.
   Cache public data with `'use cache'` plus `cacheLife`; route segment config like `revalidate` is not used.
 - Avoid `any`; narrow `unknown`. Keep files small and focused. Every data list needs an actionable empty state, a loading skeleton, and an error state.
+- Manager queries and mutations must call `requireManager()` first, validate inputs with Zod, and scope reads and writes to the signed-in owner's properties because Drizzle bypasses RLS.
 - Run `pnpm lint` and `pnpm build` before every commit. Use Conventional Commits. Never commit secrets or add paid services or APIs.
 
 <!-- BEGIN:nextjs-agent-rules -->
