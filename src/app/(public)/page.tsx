@@ -35,7 +35,7 @@ async function Landing() {
     <section className="bg-card"><div className="public-container public-section space-y-8">
       <div className="space-y-2"><p className="eyebrow">Explore the map</p><h2 className="type-section">Browse by city</h2></div>
       {cities.length ? <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{cities.map(({ city, coverImage, total }) => <li key={city}><Link href={listingHref({ city })} className="group block rounded-lg">
-        <div className="relative aspect-4/3 overflow-hidden rounded-lg bg-secondary"><Image src={coverImage} alt={`A listed home in ${city}`} fill sizes="(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw" className="object-cover transition-transform duration-250 ease-keystone group-hover:scale-103 motion-reduce:transform-none" /></div>
+        <div className="relative aspect-4/3 overflow-hidden rounded-lg bg-secondary"><Image src={coverImage} alt={`A listed home in ${city}`} fill loading={coverImage === hero?.coverImage ? "eager" : undefined} sizes="(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw" className="object-cover transition-transform duration-250 ease-keystone group-hover:scale-103 motion-reduce:transform-none" /></div>
         <div className="p-4"><h3 className="font-semibold">{city}</h3><p className="text-sm text-muted-foreground">{total} {total === 1 ? "property" : "properties"}</p></div>
       </Link></li>)}</ul> : <p>City guides will appear when homes are published.</p>}
     </div></section>
