@@ -11,6 +11,9 @@ function storagePattern() {
 
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: { "/opengraph-image": ["./src/app/globals.css"], "/twitter-image": ["./src/app/globals.css"] },
+  async redirects() {
+    return [{ source: "/request-a-visit", destination: "/properties", permanent: false }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },
