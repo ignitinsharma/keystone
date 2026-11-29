@@ -10,7 +10,9 @@
     "db:push": "tsx scripts/push-db.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:reset": "pnpm db:seed",
-    "db:check-rls": "tsx scripts/check-rls.ts"
+    "db:check-rls": "tsx scripts/check-rls.ts",
+    "test:e2e": "playwright test",
+    "test:unit": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -36,6 +38,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
