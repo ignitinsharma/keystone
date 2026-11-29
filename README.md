@@ -2,7 +2,7 @@
 
 Keystone is a rental listings site for visitors and a workspace for property managers to handle listings, leases, rent, maintenance and visit requests.
 
-[Source](https://github.com/ignitinsharma/keystone)
+[Live demo](https://keystone-rust-five.vercel.app) · [Source](https://github.com/ignitinsharma/keystone)
 
 Click 'Try the demo' on the login page. No sign-up needed.
 
@@ -39,7 +39,20 @@ Visitors can find a rental and request a visit without an account. Property mana
 
 ## Screenshots
 
-Screenshots are pending.
+| Public listings on desktop | Manager dashboard on mobile |
+| --- | --- |
+| ![Desktop listings filtered to Pune](docs/screenshots/desktop-listings-filtered.webp) | ![Mobile manager dashboard](docs/screenshots/mobile-dashboard.webp) |
+
+| Screen | Desktop | Mobile |
+| --- | --- | --- |
+| Landing | [Hero mid-scroll](docs/screenshots/desktop-landing-hero.webp) | [Landing](docs/screenshots/mobile-landing.webp) |
+| Listings | [Filtered listings](docs/screenshots/desktop-listings-filtered.webp) | [Listings](docs/screenshots/mobile-listings.webp) |
+| Property | [Property detail](docs/screenshots/desktop-property-detail.webp) | [Property detail](docs/screenshots/mobile-property-detail.webp) |
+| Workspace | [Dashboard](docs/screenshots/desktop-dashboard.webp) | [Dashboard](docs/screenshots/mobile-dashboard.webp) |
+| Properties | [Properties table](docs/screenshots/desktop-properties-table.webp) | |
+| Rent | [Rent ledger](docs/screenshots/desktop-rent-ledger.webp) | |
+| Maintenance | [Maintenance board](docs/screenshots/desktop-maintenance-board.webp) | |
+| Tenants | [Tenant roster](docs/screenshots/desktop-tenants.webp) | |
 
 ## How it works
 
@@ -269,6 +282,18 @@ erDiagram
     units ||--o{ maintenance_requests : has
 ```
 
+| Table | Stores |
+| --- | --- |
+| `profiles` | User roles and manager identity linked to Supabase Auth. |
+| `properties` | Manager-owned listings, publication status and location. |
+| `property_images` | Ordered listing photos and cover selection. |
+| `units` | Rental units, floor areas, monthly rent and occupancy. |
+| `tenants` | Manager-owned tenant records and contact details. |
+| `leases` | Tenancy agreements, dates, monthly rent and deposit. |
+| `rent_payments` | Lease installments, due dates and payment status. |
+| `maintenance_requests` | Unit repair requests, priority and board status. |
+| `inquiries` | Public visit requests and manager follow-up status. |
+
 <details>
 <summary>Postgres enums</summary>
 
@@ -297,6 +322,16 @@ The seed creates or updates one demo manager and populates 12 properties (11 pub
 - The dashboard defers the client-side Recharts import until idle, with a timeout fallback. The maintenance route dynamically imports its dnd-kit board. The public layout imports Lenis after the initial render and respects reduced motion.
 
 [Public query cache](src/lib/db/queries/properties.ts), [invalidation helpers](src/lib/actions/manager-action.ts), [Next.js config](next.config.ts)
+
+### Production mobile Lighthouse
+
+Single-run Lighthouse 13.6.0 results from the public Vercel deployment on November 29, 2026. LCP is Largest Contentful Paint.
+
+| Page | Performance | Accessibility | Best Practices | SEO | LCP |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Landing | 68 | 100 | 100 | 100 | 6.21 s |
+| Listings | 94 | 100 | 100 | 100 | 3.12 s |
+| Aravalli Terrace | 89 | 100 | 100 | 100 | 3.12 s |
 
 ## Security model
 
@@ -337,7 +372,7 @@ The UI-edit gate requires reading the design file first and recording a new toke
 
 | Area | Choice | Why it is used here |
 | --- | --- | --- |
-| Application | Next.js 16 App Router, React 19, TypeScript | Server rendering, Server Actions, route handlers, typed components. |
+| Application | Next.js 16 App Router with Cache Components, React 19, TypeScript | Server rendering, cached public queries, Server Actions and typed components. |
 | UI | Tailwind CSS 4, shadcn/ui, Base UI, Lucide, Sonner | Semantic styles, shared controls, icons and feedback. |
 | Motion | Motion, Lenis | Landing effects and smooth scrolling on the public site. |
 | Data | Supabase Postgres, Drizzle ORM, Postgres.js | Schema, scoped queries and transactions. |
@@ -345,6 +380,7 @@ The UI-edit gate requires reading the design file first and recording a new toke
 | Validation | Zod | Form and filter parsing. |
 | Manager interactions | Recharts, dnd-kit | Revenue chart and draggable maintenance cards. |
 | Verification | ESLint, Node test runner, Playwright | Linting, unit tests and browser checks. |
+| Hosting | Vercel Hobby, Supabase Free | Production hosting, database, authentication and image storage on free tiers. |
 
 ## Getting started
 
@@ -433,6 +469,7 @@ migrations/        SQL upgrades for existing databases
 tests/             Node unit tests
 e2e/               Playwright browser tests
 .github/workflows/ Scheduled health check
+docs/screenshots/  Desktop and mobile production screenshots
 ```
 
 ## Key decisions and trade-offs
@@ -443,6 +480,8 @@ e2e/               Playwright browser tests
 | Cache public queries under a shared tag. | One tag refreshes home, listings and detail data after inventory changes. | A small inventory edit invalidates other cached property data. |
 | Derive overdue and expiring labels at read time. | Labels follow the calendar without scheduled status updates. | Lease expiry and unit occupancy can diverge until a manager acts. |
 | Apply optimistic rent and maintenance changes. | The ledger and board reflect the user's action while the server works. | A rejected write needs a rollback and visible feedback. |
+| Share URL-driven search and filters. | Visitors and managers can bookmark a view and navigate with browser history. | The app validates query parameters and debounces text input. |
+| Add a honeypot to visit requests. | It filters simple bots without making visitors solve a challenge. | It catches submissions that fill the hidden field. |
 | Use a shared demo account. | Reviewers can explore write flows with one click. | Visitors who use demo login can affect the same records. |
 
 ## Known limitations and next steps
