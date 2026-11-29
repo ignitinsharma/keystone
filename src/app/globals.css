@@ -13,13 +13,15 @@
   --ks-muted: #6B6259;
   --ks-line: #E9E1D8;
   --ks-accent: #FF5A4F;
-  --ks-accent-hover: #EB5147;
-  --ks-accent-soft: #FFE9E6;
+  --ks-accent-strong: #BD372D;
+  --ks-accent-hover: #A72D25;
+  --ks-canvas-active: #F0EBE5;
+  --ks-control-border: #8F8F8F;
   --ks-success: #2F9E6B;
   --ks-warning: #BC791F;
-  --ks-danger: #D64545;
+  --ks-danger: #B52F32;
   --ks-disabled: #756B61;
-  --ks-focus: var(--ks-muted);
+  --ks-focus: var(--ks-ink);
 
   /* Override semantic roles in a future theme scope. */
   --background: var(--ks-canvas);
@@ -28,20 +30,20 @@
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: var(--ks-accent);
+  --primary: var(--ks-accent-strong);
   --primary-hover: var(--ks-accent-hover);
-  --primary-foreground: var(--ks-ink);
+  --primary-foreground: var(--ks-surface);
   --secondary: var(--ks-line);
   --secondary-foreground: var(--foreground);
   --muted: var(--ks-canvas);
   --muted-foreground: var(--ks-muted);
-  --accent: var(--ks-accent-soft);
+  --accent: var(--ks-canvas-active);
   --accent-foreground: var(--foreground);
   --destructive: var(--ks-danger);
   --success: var(--ks-success);
   --warning: var(--ks-warning);
   --border: var(--ks-line);
-  --input: var(--ks-muted);
+  --input: var(--ks-control-border);
   --ring: var(--ks-focus);
   --overlay: color-mix(in srgb, var(--ks-ink) 10%, transparent);
   --sidebar: var(--card);
@@ -53,10 +55,8 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
   --radius: 12px;
-  --radius-card: 20px;
-  --radius-pill: 9999px;
-  --shadow-keystone: 0 1px 2px rgb(31 26 23 / 0.04), 0 8px 24px rgb(31 26 23 / 0.06);
-  --shadow-keystone-hover: 0 2px 4px rgb(31 26 23 / 0.06), 0 12px 32px rgb(31 26 23 / 0.08);
+  --radius-card: 15px;
+  --shadow-floating: 0 6px 24px rgb(31 26 23 / 0.10);
 }
 
 @theme inline {
@@ -69,6 +69,9 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-accent-strong: var(--ks-accent-strong);
+  --color-brand: var(--ks-accent);
+  --color-canvas-active: var(--ks-canvas-active);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -97,8 +100,11 @@
   --radius-sm: 8px;
   --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: var(--radius-card);
-  --radius-4xl: var(--radius-pill);
+  --shadow-floating: 0 6px 24px rgb(31 26 23 / 0.10);
+  --spacing-control-sm: 32px;
+  --spacing-control-md: 40px;
+  --spacing-control-lg: 48px;
+  --spacing-control-inset-sm: 14px;
 }
 
 @theme {
@@ -113,7 +119,9 @@
 @layer base {
   * { @apply border-border; }
   body { @apply bg-background font-sans text-foreground; }
-  :focus-visible { @apply outline-2 outline-offset-4 outline-ring; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-foreground; }
+  :is(a, button, [role="menuitem"]):focus:not(:focus-visible) { outline: none; }
+  a:hover { text-decoration-color: var(--primary); }
 }
 
 @layer components {
@@ -135,11 +143,11 @@
   .inquiry-dock { min-height: calc(4.5rem + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); }
   @media (width >= 64rem) { body:has(.inquiry-dock) footer { margin-bottom: 0; } }
 
-  @media (width < 64rem) {
-    :is([data-slot="button"], [data-slot="dropdown-menu-item"], [data-slot="select-trigger"], button, input, select):not([type="hidden"], [type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
-    :is([data-slot="button"], [data-slot="dialog-close"], [data-slot="sheet-close"], button) { min-width: 2.75rem; }
-  }
-  .bg-primary :focus-visible { outline-color: var(--foreground); }
+  .control { @apply min-w-0 w-full rounded-md border border-input bg-card text-sm text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:bg-background disabled:text-disabled-foreground aria-invalid:border-destructive; }
+  .control:focus { outline: none; border-color: var(--foreground); box-shadow: inset 0 0 0 1px var(--foreground); }
+  .control-height { height: var(--spacing-control-md); }
+  .tab-control { @apply inline-flex h-11 items-center gap-2 border-b-2 border-transparent text-sm text-muted-foreground hover:text-foreground; }
+  .tab-control:is([data-active], [aria-current="page"]) { @apply border-foreground font-medium text-foreground; }
   .hero-track { height: 200vh; }
   .hero-inner { position: sticky; top: 0; height: 100vh; }
   .hero-frame {
@@ -163,8 +171,6 @@
 @utility grid-cols-property-detail { grid-template-columns: minmax(0, 1fr) var(--spacing-inquiry-card); }
 @utility max-w-dialog { max-width: calc(100% - 2rem); }
 @utility card-action-columns { grid-template-columns: 1fr auto; }
-@utility shadow-keystone { box-shadow: var(--shadow-keystone); }
-@utility shadow-keystone-hover { box-shadow: var(--shadow-keystone-hover); }
 
 /* Normalize registry motion without changing its keyframes or interaction states. */
 @layer utilities {
@@ -178,9 +184,9 @@
 /* Sonner injects unlayered rules at runtime. Override its visual defaults here. */
 .toaster[data-sonner-toaster] { transition: transform 250ms var(--ease-keystone); }
 .toaster [data-sonner-toast] { transition: transform 250ms var(--ease-keystone), opacity 250ms var(--ease-keystone); }
-.toaster [data-sonner-toast][data-styled="true"] { box-shadow: var(--shadow-keystone); }
+.toaster [data-sonner-toast][data-styled="true"] { box-shadow: var(--shadow-floating); border-radius: var(--radius); }
 .toaster [data-sonner-toast]:focus-visible,
-.toaster [data-close-button]:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
+.toaster [data-close-button]:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-track { height: auto; }
