@@ -1,3 +1,4 @@
+import { searchInput } from "../search";
 import { z } from "zod";
 import { propertyStatuses, unitStatuses } from "@/lib/manager-status";
 import { propertyTypes } from "@/lib/public-properties";
@@ -9,17 +10,19 @@ const cities: Record<string, [string, string]> = { bengaluru: ["12.971599", "77.
 export const amenityOptions = ["Balcony", "Covered parking", "Lift", "Power backup", "Fibre ready", "Security", "Air conditioning", "Furnished", "Garden", "Pet friendly", "Laundry room", "Shared kitchen"];
 
 export const propertyInput = z.object({ title: text(120), type: z.enum(propertyTypes), address: text(250), city: text(80), state: text(80),
-  lat: coordinate(90), lng: coordinate(180), description: text(5000), status: z.enum(propertyStatuses), amenities: z.array(text(60)).max(30),
-}).superRefine((value, ctx) => {
-  if (!Object.hasOwn(cities, value.city.toLowerCase())) for (const key of ["lat", "lng"] as const) {
-    if (!value[key]) ctx.addIssue({ code: "custom", path: [key], message: "Enter coordinates for a city outside the built-in list." });
+  lat: coordinate(90).nullish(), lng: coordinate(180).nullish(),
+  description: z.string().trim().max(5000).optional().default(""),
+  status: z.enum(propertyStatuses), amenities: z.array(text(60)).max(30).optional().default([]),
+}).superRefine(({ lat, lng }, ctx) => {
+  if (Boolean(lat) !== Boolean(lng)) {
+    ctx.addIssue({ code: "custom", path: [lat ? "lng" : "lat"], message: "Enter both coordinates or leave both blank." });
   }
 }).transform((value) => {
-  const fallback = cities[value.city.toLowerCase()];
-  return { ...value, lat: value.lat || fallback[0], lng: value.lng || fallback[1], amenities: [...new Set(value.amenities)] };
+  const key = value.city.toLowerCase();
+  const fallback = Object.hasOwn(cities, key) ? cities[key] : undefined;
+  return { ...value, lat: value.lat || fallback?.[0] || null, lng: value.lng || fallback?.[1] || null, amenities: [...new Set(value.amenities)] };
 });
 
 const integer = (min: number, max: number) => z.string().regex(/^\d+$/, "Enter a whole number.").transform(Number).pipe(z.number().int().min(min).max(max));
 export const unitInput = z.object({ label: text(60), bedrooms: integer(0, 30), bathrooms: integer(0, 30), sqft: integer(1, 1_000_000), rent: integer(0, 100_000_000), status: z.enum(unitStatuses) });
-export const managerFilters = z.object({ q: z.string().trim().max(100).catch(""), status: z.enum(propertyStatuses).optional().catch(undefined), page: integer(1, 100_000).catch(1) });
-export function likeText(q: string) { return `%${q.replace(/[\\%_]/g, "\\$&")}%`; }
+export const managerFilters = z.object({ q: searchInput, status: z.enum(propertyStatuses).optional().catch(undefined), page: integer(1, 100_000).catch(1) });

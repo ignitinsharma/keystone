@@ -1,7 +1,12 @@
+import { PhotoPlaceholder } from "./photo-placeholder";
+import { placeholderPhoto } from "@/lib/property-photo";
 import Image from "next/image";
 import { GalleryButton, GalleryCarousel } from "./gallery-interactions";
 
 export function PropertyGallery({ title, photos }: { title: string; photos: string[] }) {
+  const available = photos.filter((photo) => photo && photo !== placeholderPhoto);
+  if (!available.length) return <div className="relative aspect-4/3 overflow-hidden rounded-lg"><PhotoPlaceholder /></div>;
+  photos = available;
   const small = photos.slice(1, 5);
   return <section aria-label="Property gallery">
     <GalleryCarousel total={photos.length}>

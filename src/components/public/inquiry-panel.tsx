@@ -7,7 +7,7 @@ import { formatINR } from "@/lib/format";
 import { InquiryForm } from "./inquiry-form";
 
 export function InquiryPanel({ propertyId, title, rent }: { propertyId: string; title: string; rent: number | null }) {
-  const price = rent === null ? "Rent on request" : `From ${formatINR(rent)}/mo`;
+  const price = rent === null ? "Price on request" : `From ${formatINR(rent)}/mo`;
   return <>
     <aside className="hidden w-inquiry-card self-start rounded-lg border bg-card p-6 lg:sticky lg:top-24 lg:block" aria-label="Request a property visit">
       <p className="font-semibold tabular-nums">{price}</p><h2 className="mt-2 text-xl font-semibold">Request a visit</h2>

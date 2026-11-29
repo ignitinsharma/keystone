@@ -31,13 +31,13 @@ export function PropertyForm({ property }: { property?: Property }) {
     onSuccess={(result) => { if (!property && result.id) router.push(`/app/properties/${result.id}`); }}>
     {(errors) => <>
       <div className="grid gap-4 lg:grid-cols-2">{textFields.map(([name, label, max]) => <Field key={name} name={name} label={label} error={errors[name]}>
-        {(attrs) => <Input {...attrs} maxLength={max} defaultValue={property?.[name]} />}
+        {(attrs) => <Input {...attrs} required={name !== "lat" && name !== "lng"} maxLength={max} defaultValue={property?.[name] ?? undefined} />}
       </Field>)}
         <Field name="type" label="Type" error={errors.type}>{(attrs) => <NativeSelect {...attrs} defaultValue={property?.type ?? "apartment"}>{propertyTypes.map((type) => <option value={type} key={type}>{propertyTypeLabels[type]}</option>)}</NativeSelect>}</Field>
         <Field name="status" label="Status" error={errors.status}>{(attrs) => <NativeSelect {...attrs} key={property?.status} defaultValue={property?.status ?? "draft"}>{propertyStatuses.map((value) => <option value={value} key={value}>{statusLabels[value]}</option>)}</NativeSelect>}</Field>
       </div>
-      <p className="text-xs text-muted-foreground">Blank coordinates use the city centre for Bengaluru, Mumbai, Pune, Gurugram, Chandigarh, Hyderabad, and Goa.</p>
-      <Field name="description" label="Description" error={errors.description}>{(attrs) => <Textarea {...attrs} maxLength={5000} defaultValue={property?.description} />}</Field>
+      <p className="text-xs text-muted-foreground">Optional. Leave blank to skip the map pin.</p>
+      <Field name="description" label="Description (optional)" error={errors.description}>{(attrs) => <Textarea {...attrs} maxLength={5000} defaultValue={property?.description} />}</Field>
       <div className="space-y-2" role="group" aria-label="Amenities">
         <p className="text-sm font-medium">Amenities</p><div className="flex flex-wrap gap-2">{[...new Set([...amenityOptions, ...amenities])].map((value) => <Chip key={value} selected={amenities.includes(value)} disabled={!amenities.includes(value) && amenities.length >= 30} onClick={() => toggle(value)}>{value}</Chip>)}</div>
         {amenities.map((value) => <input key={value} type="hidden" name="amenities" value={value} />)}

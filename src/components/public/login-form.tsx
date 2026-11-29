@@ -18,7 +18,7 @@ export function LoginForm() {
 
   return (
     <div className="space-y-6">
-      <form action={passwordAction} className="space-y-4" aria-busy={passwordPending}>
+      <form action={passwordAction} noValidate className="space-y-4" aria-busy={passwordPending}>
         <Field label="Email" name="email" error={passwordState.fields?.email}>{(attrs) => <Input {...attrs} type="email" autoComplete="username" required maxLength={254} className="h-control-lg px-5" />}</Field>
         <Field label="Password" name="password" error={passwordState.fields?.password}>{(attrs) => <Input {...attrs} type="password" autoComplete="current-password" required maxLength={256} className="h-control-lg px-5" />}</Field>
         {passwordState.error && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm">{passwordState.error}</p>}

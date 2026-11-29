@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { date, index, integer, numeric, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { date, foreignKey, index, integer, numeric, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 export const profileRole = pgEnum("profile_role", ["manager", "tenant"]);
 export const propertyType = pgEnum("property_type", ["apartment", "villa", "studio", "house", "pg"]);
@@ -30,8 +30,8 @@ export const properties = pgTable("properties", {
   address: text("address").notNull(),
   city: text("city").notNull(),
   state: text("state").notNull(),
-  lat: numeric("lat", { precision: 9, scale: 6 }).notNull(),
-  lng: numeric("lng", { precision: 9, scale: 6 }).notNull(),
+  lat: numeric("lat", { precision: 9, scale: 6 }),
+  lng: numeric("lng", { precision: 9, scale: 6 }),
   description: text("description").notNull(),
   amenities: text("amenities").array().default(sql`ARRAY[]::text[]`).notNull(),
   status: propertyStatus("status").default("draft").notNull(),
@@ -62,14 +62,17 @@ export const units = pgTable("units", {
 
 export const tenants = pgTable("tenants", {
   id: id(),
-  ownerId: uuid("owner_id").references(() => profiles.id),
+  ownerId: uuid("owner_id"),
   archivedAt: timestamp("archived_at", { withTimezone: true }),
   name: text("name").notNull(),
   email: text("email").notNull(),
   phone: text("phone").notNull(),
   avatarUrl: text("avatar_url"),
   createdAt: createdAt(),
-}, (t) => [index("tenants_owner_idx").on(t.ownerId)]).enableRLS();
+}, (t) => [
+  index("tenants_owner_idx").on(t.ownerId),
+  foreignKey({ name: "tenants_owner_id_fkey", columns: [t.ownerId], foreignColumns: [profiles.id] }),
+]).enableRLS();
 
 export const leases = pgTable("leases", {
   id: id(),

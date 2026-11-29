@@ -1,3 +1,4 @@
+import { placeholderPhoto } from "@/lib/property-photo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/properties/[slug]
   const home = await getPropertyBySlug((await params).slug);
   if (!home) notFound();
   const path = `/properties/${encodeURIComponent(home.slug)}`;
-  return { title: home.title, description: home.description, alternates: { canonical: path }, openGraph: { title: home.title, description: home.description, url: path, images: [{ url: home.coverImage, alt: home.title }] } };
+  return { title: home.title, description: home.description, alternates: { canonical: path }, openGraph: { title: home.title, description: home.description, url: path, images: home.coverImage && home.coverImage !== placeholderPhoto ? [{ url: home.coverImage, alt: home.title }] : undefined } };
 }
 
 export default async function PropertyPage({ params }: PageProps<"/properties/[slug]">) {

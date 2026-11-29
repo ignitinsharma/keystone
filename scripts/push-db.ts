@@ -7,6 +7,12 @@ import { dbErrorHint } from "../src/lib/db/errors";
 loadDbEnv();
 
 async function main() {
+  const mode = process.argv[2];
+  if (mode === "--preview-coordinates" || mode === "--apply-coordinates") {
+    const { pushOptionalCoordinates } = await import("./preview-coordinates");
+    await pushOptionalCoordinates(mode === "--apply-coordinates");
+    return;
+  }
   const client = postgres(databaseUrl("DIRECT_URL"), { prepare: false, max: 1, connect_timeout: 10 });
   try {
     await client`select 1`;
