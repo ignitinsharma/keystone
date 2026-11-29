@@ -36,6 +36,7 @@ Use neutral surfaces, thin borders, and restrained coral. Use semantic tokens fr
 - Use the 8px layout grid and standard responsive breakpoints. Public max width 1200px with 24px gutters (32px at large widths); header 64px desktop and 104px mobile. Manager content max width 1280px with 16/32px padding and a 248px sidebar or mobile Sheet.
 - From `md` up, place the manager login photo to the left of the sign-in card. Below `md`, put the card above the photo. Keep toast announcements outside the grid.
 - Use a thin native scrollbar for the Featured homes rail and keep horizontal scroll snap and keyboard access.
+- Use a dedicated local apartment exterior image for the landing hero. Keep the building recognizable in the mobile crop and retain the ink scrim behind the headline.
 - Keep the pinned landing hero and scroll effects using transforms and opacity only. Respect reduced motion throughout, including drag overlays, scroll reveals and count-ups. Keep scroll-linked motion off manager pages.
 - List filters apply immediately, text search debounces for 300ms, and pending results dim without shifting. Public discovery includes a mobile filter Sheet. Stack hero controls on narrow screens. Gallery uses one large and four small images on desktop, scroll snap on mobile. Sticky inquiry card becomes a fixed bottom bar with a Sheet on mobile.
 - Manager PageHeader actions wrap beneath the title on narrow screens. Use surface KPI and chart containers; use restrained coral for revenue, muted axis labels and a readable data summary.

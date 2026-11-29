@@ -27,17 +27,30 @@ export default function Home() {
 
 async function Landing() {
   const [homes, cities, stats, options] = await Promise.all([getFeaturedProperties(6), getCityStats(), getSiteStats(), getFilterOptions()]);
-  const hero = homes[0];
+  const firstFeaturedHome = homes[0];
   return <>
-    <PinnedHero photo={hero && hero.coverImage && hero.coverImage !== placeholderPhoto ? <Image src={hero.coverImage} alt={`${hero.title} in ${hero.city}`} fill loading="eager" fetchPriority="high" quality={75} sizes="100vw" className="object-cover" /> : <PhotoPlaceholder />} search={<SearchPill options={options} />} />
+    <PinnedHero
+      photo={
+        <Image
+          src="/home-hero.webp"
+          alt=""
+          fill
+          loading="eager"
+          fetchPriority="high"
+          sizes="max(100vw, 178vh)"
+          className="object-cover"
+        />
+      }
+      search={<SearchPill options={options} />}
+    />
     <section className="public-container public-section space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4"><div className="space-y-2"><p className="eyebrow">Recently listed</p><h2 className="type-section">Featured homes</h2></div><LinkButton href="/properties" variant="secondary">View all homes <ArrowUpRight aria-hidden="true" /></LinkButton></div>
-      {homes.length ? <RevealRail>{homes.map((home) => <li key={home.slug} className="w-72 shrink-0 snap-start sm:w-80"><PropertyCard home={home} eager={home.slug === hero?.slug} sizes="(min-width: 40rem) 20rem, 18rem" /></li>)}</RevealRail> : <p>No homes are published yet. Check back soon.</p>}
+      {homes.length ? <RevealRail>{homes.map((home) => <li key={home.slug} className="w-72 shrink-0 snap-start sm:w-80"><PropertyCard home={home} eager={home.slug === firstFeaturedHome?.slug} sizes="(min-width: 40rem) 20rem, 18rem" /></li>)}</RevealRail> : <p>No homes are published yet. Check back soon.</p>}
     </section>
     <section className="bg-card"><div className="public-container public-section space-y-8">
       <div className="space-y-2"><p className="eyebrow">Explore the map</p><h2 className="type-section">Browse by city</h2></div>
       {cities.length ? <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{cities.map(({ city, coverImage, total }) => <li key={city}><Link href={listingHref({ city })} className="group block rounded-lg">
-        <div className="relative aspect-4/3 overflow-hidden rounded-lg bg-secondary">{coverImage && coverImage !== placeholderPhoto ? <Image src={coverImage} alt={`A listed home in ${city}`} fill loading={coverImage === hero?.coverImage ? "eager" : undefined} sizes="(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw" className="object-cover transition-transform duration-250 ease-keystone group-hover:scale-103 motion-reduce:transform-none" /> : <PhotoPlaceholder />}</div>
+        <div className="relative aspect-4/3 overflow-hidden rounded-lg bg-secondary">{coverImage && coverImage !== placeholderPhoto ? <Image src={coverImage} alt={`A listed home in ${city}`} fill loading={coverImage === firstFeaturedHome?.coverImage ? "eager" : undefined} sizes="(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw" className="object-cover transition-transform duration-250 ease-keystone group-hover:scale-103 motion-reduce:transform-none" /> : <PhotoPlaceholder />}</div>
         <div className="p-4"><h3 className="font-semibold">{city}</h3><p className="text-sm text-muted-foreground">{total} {total === 1 ? "property" : "properties"}</p></div>
       </Link></li>)}</ul> : <p>City guides will appear when homes are published.</p>}
     </div></section>
