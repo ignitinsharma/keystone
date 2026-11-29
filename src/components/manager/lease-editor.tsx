@@ -22,10 +22,10 @@ function NewLeaseForm({ tenants, units, close }: { tenants: Awaited<ReturnType<t
   const groups = Map.groupBy(units, (unit) => unit.propertyId);
   return <MutationForm action={createLease} label="Create lease" success="Lease created." onSuccess={close}>{(errors) => <>
     <Field name="tenantId" label="Tenant" error={errors.tenantId}>{(attrs) => <NativeSelect {...attrs} required defaultValue="">
-      <option value="" disabled>Choose tenant</option>{tenants.map((tenant) => <option key={tenant.id} value={tenant.id}>{tenant.name}</option>)}
+      <option key="empty" value="" disabled>Choose tenant</option>{tenants.map((tenant) => <option key={tenant.id} value={tenant.id}>{tenant.name}</option>)}
     </NativeSelect>}</Field>
     <Field name="unitId" label="Vacant unit" error={errors.unitId}>{(attrs) => <NativeSelect {...attrs} required defaultValue="" onChange={(event) => setRent(String(units.find((unit) => unit.id === event.target.value)?.rent ?? ""))}>
-      <option value="" disabled>Choose unit</option>{[...groups].map(([id, group]) => <optgroup key={id} label={group[0].property}>{group.map((unit) => <option key={unit.id} value={unit.id}>{unit.label}</option>)}</optgroup>)}
+      <option key="empty" value="" disabled>Choose unit</option>{[...groups].map(([id, group]) => <optgroup key={id} label={group[0].property}>{group.map((unit) => <option key={unit.id} value={unit.id}>{unit.label}</option>)}</optgroup>)}
     </NativeSelect>}</Field>
     <Field name="startDate" label="Start date" error={errors.startDate}>{(attrs) => <Input {...attrs} required type="date" />}</Field>
     <Field name="endDate" label="End date" error={errors.endDate}>{(attrs) => <Input {...attrs} required type="date" />}</Field>

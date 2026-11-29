@@ -111,6 +111,7 @@
   --ease-keystone: cubic-bezier(0.22, 1, 0.36, 1);
   --container-public: 75rem;
   --container-manager: 80rem;
+  --spacing-row-actions: 8rem;
   --spacing-table-row: 3.25rem;
   --spacing-public-header: 6.5rem;
   --spacing-inquiry-card: 22.5rem;
@@ -135,8 +136,9 @@
   .type-section { @apply font-heading text-[clamp(1.75rem,4vw,2.25rem)] leading-[1.15] tracking-tight; }
   .brand-mark { clip-path: polygon(0 10%, 100% 10%, 80% 90%, 20% 90%); }
   .manager-table [data-slot="table-container"] { max-height: 30rem; }
+  .manager-table tr { background-color: var(--card); }
   .manager-table tbody tr:hover { background-color: var(--background); }
-  .manager-table :is(td, th):first-child { position: sticky; left: 0; z-index: 1; background: var(--card); }
+  .manager-table :is(td, th):first-child { position: sticky; left: 0; z-index: 1; background: inherit; }
   .manager-table :is(td, th):first-child > * { white-space: normal; }
   .manager-table td:first-child { min-width: 7rem; max-width: 11rem; white-space: normal; overflow-wrap: anywhere; }
   body:has(.inquiry-dock) footer { margin-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
@@ -156,6 +158,7 @@
   }
   .hero-heading { opacity: var(--hero-opacity, 1); transform: translateY(calc(-3rem * (1 - var(--hero-opacity, 1)))); }
   .hero-photo-overlay { background: linear-gradient(to top, color-mix(in srgb, var(--ks-ink) 90%, transparent), color-mix(in srgb, var(--ks-ink) 68%, transparent) 72%, transparent); }
+  .featured-rail { scrollbar-width: thin; }
   .featured-rail[data-revealed] > li { animation: featured-reveal 700ms var(--ease-keystone) both; }
   .featured-rail > li:nth-child(2) { animation-delay: 70ms; }
   .featured-rail > li:nth-child(3) { animation-delay: 140ms; }
@@ -197,4 +200,27 @@
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+:is([data-slot="native-select"], [data-slot="select-trigger"]) {
+  appearance: none;
+  padding-right: var(--spacing-control-md);
+  text-overflow: ellipsis;
+}
+[data-slot="select-chevron"] {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  width: 1rem;
+  height: 1rem;
+  pointer-events: none;
+  color: var(--muted-foreground);
+}
+input.control:-webkit-autofill {
+  -webkit-box-shadow: inset 0 0 0 1000px var(--card);
+  -webkit-text-fill-color: var(--foreground);
+}
+input.control:-webkit-autofill:focus {
+  -webkit-box-shadow: inset 0 0 0 1px var(--foreground), inset 0 0 0 1000px var(--card);
 }

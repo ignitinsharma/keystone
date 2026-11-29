@@ -26,10 +26,10 @@ function RequestForm({ units, close }: { units: Locations; close: () => void }) 
   const properties = new Map(units.map((unit) => [unit.propertyId, unit.property]));
   return <MutationForm action={createRequest} label="Create request" success="Maintenance request created." onSuccess={close}>{(errors) => <>
     <Field name="propertyId" label="Property" error={errors.propertyId}>{(attrs) => <NativeSelect {...attrs} required value={property} onChange={(event) => setProperty(event.target.value)}>
-      <option value="" disabled>Choose property</option>{[...properties].map(([id, title]) => <option key={id} value={id}>{title}</option>)}
+      <option key="empty" value="" disabled>Choose property</option>{[...properties].map(([id, title]) => <option key={id} value={id}>{title}</option>)}
     </NativeSelect>}</Field>
     <Field name="unitId" label="Unit" error={errors.unitId}>{(attrs) => <NativeSelect {...attrs} required key={property} disabled={!property} defaultValue="">
-      <option value="" disabled>Choose unit</option>{units.filter((unit) => unit.propertyId === property).map((unit) => <option key={unit.id} value={unit.id}>{unit.unit}</option>)}
+      <option key="empty" value="" disabled>Choose unit</option>{units.filter((unit) => unit.propertyId === property).map((unit) => <option key={unit.id} value={unit.id}>{unit.unit}</option>)}
     </NativeSelect>}</Field>
     <Fields errors={errors} />
   </>}</MutationForm>;
