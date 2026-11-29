@@ -1,9 +1,9 @@
 "use client";
 
-import { DndContext, PointerSensor, pointerWithin, useDraggable, useDroppable, useSensor, useSensors } from "@dnd-kit/core";
-import { GripVertical } from "lucide-react";
+import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor, closestCenter, pointerWithin, useDraggable, useDroppable, useSensor, useSensors, type KeyboardCoordinateGetter } from "@dnd-kit/core";
 import Link from "next/link";
-import { useId, useLayoutEffect, useOptimistic, useRef, useTransition, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useId, useLayoutEffect, useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -16,9 +16,31 @@ import { StatusBadge } from "./status-badge";
 export type BoardCard = { id: string; title: string; property: string; unit: string; priority: Priority; status: MaintenanceStatus; age: string; completed: number };
 type Move = { id: string; status: MaintenanceStatus; completed: number };
 
+function interactive(target: EventTarget | null) {
+  return target instanceof Element && Boolean(target.closest("button, a, input, select, textarea, [role='menuitem']"));
+}
+
+class CardPointerSensor extends PointerSensor {
+  static activators: typeof PointerSensor.activators = [{ eventName: "onPointerDown", handler: (event, options) =>
+    event.nativeEvent.pointerType !== "touch" && !interactive(event.target) && PointerSensor.activators[0].handler(event, options) }];
+}
+
+const keyboardCoordinates: KeyboardCoordinateGetter = (event, { currentCoordinates, context }) => {
+  const direction = ({ ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 } as Record<string, number>)[event.code];
+  if (!direction || !context.collisionRect) return;
+  const current = context.over?.id ?? context.active?.data.current?.status;
+  const target = maintenanceStatuses[maintenanceStatuses.findIndex((status) => status === current) + direction];
+  const rect = context.droppableRects.get(target);
+  const active = context.collisionRect;
+  if (rect) return { x: currentCoordinates.x + rect.left + (rect.width - active.width) / 2 - active.left, y: currentCoordinates.y + rect.top + (rect.height - active.height) / 2 - active.top };
+};
+
 export default function MaintenanceBoard({ cards, showAll, baseHref, allHref }: { cards: BoardCard[]; showAll: boolean; baseHref: string; allHref: string }) {
   const dndId = useId();
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
+  const sensors = useSensors(useSensor(CardPointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: keyboardCoordinates }));
+  const [activeId, setActiveId] = useState<string>();
   const busy = useRef(new Set<string>());
   const restoreFocus = useRef<string>(null);
   const [pending, start] = useTransition();
@@ -46,9 +68,12 @@ export default function MaintenanceBoard({ cards, showAll, baseHref, allHref }: 
     });
   }
 
-  return <DndContext id={dndId} sensors={sensors} collisionDetection={pointerWithin} onDragEnd={({ active, over }) => {
+  const activeCard = optimistic.find(({ id }) => id === activeId);
+  return <DndContext id={dndId} sensors={sensors} collisionDetection={(args) => args.pointerCoordinates ? pointerWithin(args) : closestCenter(args)}
+    onDragStart={({ active }) => setActiveId(String(active.id))} onDragCancel={() => setActiveId(undefined)} onDragEnd={({ active, over, activatorEvent }) => {
+    setActiveId(undefined);
     const status = maintenanceStatuses.find((value) => value === over?.id);
-    if (status) move(String(active.id), status);
+    if (status) move(String(active.id), status, activatorEvent instanceof KeyboardEvent);
   }}>
     <div className="grid snap-x snap-mandatory auto-cols-[minmax(75%,1fr)] grid-flow-col gap-4 overflow-x-auto pb-4 lg:grid-flow-row lg:grid-cols-3 lg:overflow-visible">
       {maintenanceStatuses.map((status) => {
@@ -61,31 +86,41 @@ export default function MaintenanceBoard({ cards, showAll, baseHref, allHref }: 
         </Column>;
       })}
     </div>
+    <DragOverlay dropAnimation={null}>{activeCard && <article aria-hidden="true" className="cursor-grabbing space-y-2 rounded-lg border border-input bg-card p-4"><CardCopy card={activeCard} /><span className="inline-flex h-control-sm items-center text-sm">Move to</span></article>}</DragOverlay>
   </DndContext>;
 }
 
 function Column({ status, count, children }: { status: MaintenanceStatus; count: number; children: ReactNode }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
-  return <section ref={setNodeRef} aria-label={statusLabels[status]} className={cn("min-h-48 min-w-0 snap-start space-y-4 rounded-xl border bg-muted p-4", isOver && "ring-2 ring-ring")}>
-    <h2 className="flex items-center justify-between gap-2 text-xl/7 font-semibold">{statusLabels[status]}<span className="rounded-full bg-card px-2 text-sm tabular-nums">{count}</span></h2>
+  return <section ref={setNodeRef} aria-label={statusLabels[status]} className={cn("min-h-48 min-w-0 snap-start space-y-4 rounded-lg border bg-muted p-4", isOver && "border-foreground")}>
+    <h2 className="flex items-center justify-between gap-2 text-xl/7 font-semibold">{statusLabels[status]}<span className="text-sm text-muted-foreground tabular-nums">{count}</span></h2>
     {children}
   </section>;
 }
 
 function Card({ card, href, move }: { card: BoardCard; href: string; move: (id: string, status: MaintenanceStatus, focus: boolean) => void }) {
-  const { setNodeRef, setActivatorNodeRef, listeners, transform, isDragging } = useDraggable({ id: card.id });
-  return <article ref={setNodeRef} style={transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined}
-    className={cn("relative space-y-2 rounded-xl border bg-card p-4", isDragging && "z-20")}>
-    <div className="flex items-start justify-between gap-2">
-      <Link href={href} scroll={false} className="min-w-0 break-words font-semibold hover:underline">{card.title}</Link>
-      <span ref={setActivatorNodeRef} {...listeners} aria-hidden="true" className="shrink-0 touch-none cursor-grab text-muted-foreground"><GripVertical className="size-5" /></span>
-    </div>
-    <p className="break-words text-sm text-muted-foreground">{card.property} · {card.unit}</p>
-    <div className="flex flex-wrap items-center gap-2"><StatusBadge status={card.priority} /><span className="text-xs text-muted-foreground">{card.age}</span></div>
+  const router = useRouter();
+  const { setNodeRef, setActivatorNodeRef, attributes, listeners, isDragging } = useDraggable({ id: card.id, data: { status: card.status }, attributes: { role: "group", roleDescription: "draggable maintenance request" } });
+  return <article ref={(node) => { setNodeRef(node); setActivatorNodeRef(node); }} {...attributes} aria-label={card.title}
+    onPointerDown={(event) => { if (!interactive(event.target)) listeners?.onPointerDown?.(event); }}
+    onTouchStart={(event) => { if (!interactive(event.target)) listeners?.onTouchStart?.(event); }}
+    onKeyDown={(event) => { if (event.target === event.currentTarget) {
+      if (event.key === "Enter" && !isDragging) router.push(href, { scroll: false });
+      else listeners?.onKeyDown?.(event);
+    } }}
+    onClick={(event) => { if (!interactive(event.target)) router.push(href, { scroll: false }); }}
+    className={cn("touch-manipulation space-y-2 rounded-lg border bg-card p-4 hover:cursor-grab active:cursor-grabbing", isDragging && "border-dashed bg-canvas-active [&>*]:invisible")}>
+    <CardCopy card={card} />
     <DropdownMenu><DropdownMenuTrigger id={`move-${card.id}`} render={<Button size="sm" variant="secondary" aria-label={`Move to another column: ${card.title}`} />}>Move to</DropdownMenuTrigger>
       <DropdownMenuContent>{maintenanceStatuses.filter((status) => status !== card.status).map((status) =>
         <DropdownMenuItem key={status} onClick={() => move(card.id, status, true)}>{statusLabels[status]}</DropdownMenuItem>)}
       </DropdownMenuContent>
     </DropdownMenu>
   </article>;
+}
+
+function CardCopy({ card }: { card: BoardCard }) {
+  return <><p className="break-words font-medium">{card.title}</p>
+    <p className="break-words text-sm text-muted-foreground">{card.property} · {card.unit}</p>
+    <div className="flex flex-wrap items-center gap-2"><StatusBadge status={card.priority} /><span className="text-xs text-muted-foreground">{card.age}</span></div></>;
 }
