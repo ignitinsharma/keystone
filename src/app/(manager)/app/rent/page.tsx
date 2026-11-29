@@ -1,11 +1,10 @@
-import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { z } from "zod";
 import { PageHeader } from "@/components/manager/page-header";
 import { RentLedger } from "@/components/manager/rent-ledger";
 import { WorkspaceSearch, WorkspaceSkeleton } from "@/components/manager/workspace-controls";
-import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/ui/link-button";
 import { getManagerRent } from "@/lib/db/queries/manager-rent";
 import { formatMonth, rentFilters, shiftMonth } from "@/lib/rent-month";
 import { todayInIndia } from "@/lib/status";
@@ -31,9 +30,9 @@ async function RentContent({ searchParams }: Pick<PageProps<"/app/rent">, "searc
   return <div className="space-y-6">
     <PageHeader title="Rent ledger" description="Record payments and see what’s due for each month." />
     <nav aria-label="Ledger month" className="flex flex-wrap items-center gap-3">
-      <Button variant="outline" render={<Link href={href(shiftMonth(month, -1))} />}>Previous month</Button>
+      <LinkButton variant="secondary" href={href(shiftMonth(month, -1))}>Previous month</LinkButton>
       <h2 className="text-xl/7 font-semibold">{formatMonth(month)}</h2>
-      <Button variant="outline" render={<Link href={href(shiftMonth(month, 1))} />}>Next month</Button>
+      <LinkButton variant="secondary" href={href(shiftMonth(month, 1))}>Next month</LinkButton>
     </nav>
     <WorkspaceSearch path={path} label="Search by tenant or property" value={query} params={{ month, status: filter }} />
     <RentLedger rows={rows} today={today} month={month} filter={filter} query={query} />

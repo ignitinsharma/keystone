@@ -9,7 +9,7 @@ import { getManagerKpis, getOverduePayments, getRecentInquiries, getRevenueHisto
 import { formatINR } from "@/lib/format";
 
 export const metadata = { title: "Dashboard" };
-const surface = "space-y-4 rounded-xl border bg-card p-4";
+const surface = "space-y-4 rounded-lg border bg-card p-4";
 
 export default function DashboardPage() {
   return <div className="space-y-6">
@@ -29,7 +29,7 @@ async function Kpis() {
   const values = [["Occupancy", k.units ? `${Math.round(k.occupied / k.units * 100)}%` : "—", `${k.occupied} of ${k.units} published units`],
     ["Monthly revenue", formatINR(k.revenue), "Paid this month"], ["Overdue rent", formatINR(k.overdue), `${k.overdue_count} overdue payments`],
     ["Open maintenance", k.maintenance, "Open or in progress"], ["New inquiries", k.inquiries, "Awaiting contact"]] as const;
-  return <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">{values.map(([label, value, hint]) => <div className="rounded-xl border bg-card p-4" key={label}>
+  return <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">{values.map(([label, value, hint]) => <div className="rounded-lg border bg-card p-4" key={label}>
     <dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-2 text-2xl/8 font-semibold tabular-nums">{value}</dd><dd className="text-xs text-muted-foreground">{hint}</dd>
   </div>)}</dl>;
 }

@@ -9,7 +9,7 @@ import { InquiryForm } from "./inquiry-form";
 export function InquiryPanel({ propertyId, title, rent }: { propertyId: string; title: string; rent: number | null }) {
   const price = rent === null ? "Rent on request" : `From ${formatINR(rent)}/mo`;
   return <>
-    <aside className="hidden w-inquiry-card self-start rounded-xl border bg-card p-6 shadow-keystone lg:sticky lg:top-24 lg:block" aria-label="Request a property visit">
+    <aside className="hidden w-inquiry-card self-start rounded-lg border bg-card p-6 lg:sticky lg:top-24 lg:block" aria-label="Request a property visit">
       <p className="font-semibold tabular-nums">{price}</p><h2 className="mt-2 text-xl font-semibold">Request a visit</h2>
       <p className="mb-4 mt-2 text-sm text-muted-foreground">Tell the manager when you’d like to see {title}.</p>
       <InquiryForm propertyId={propertyId} />

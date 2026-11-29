@@ -17,8 +17,8 @@ export function LeaseRowActions({ lease, href }: { lease: Awaited<ReturnType<typ
   const [dialog, setDialog] = useState<"renew" | "end" | null>(null);
   const close = () => setDialog(null);
   return <>
-    <DropdownMenu><DropdownMenuTrigger render={<Button size="sm" variant="outline" aria-label={`Actions for ${lease.tenant}’s lease`} />}>Actions</DropdownMenuTrigger>
-      <DropdownMenuContent align="end"><DropdownMenuItem render={<Link href={href} scroll={false} />}>View details</DropdownMenuItem>
+    <DropdownMenu><DropdownMenuTrigger render={<Button size="sm" variant="secondary" aria-label={`Actions for ${lease.tenant}’s lease`} />}>Actions</DropdownMenuTrigger>
+      <DropdownMenuContent align="end"><DropdownMenuItem nativeButton={false} render={<Link href={href} scroll={false} />}>View details</DropdownMenuItem>
         {lease.status !== "ended" && <DropdownMenuItem onClick={() => setDialog("renew")}>Renew</DropdownMenuItem>}
         {lease.storedStatus !== "ended" && <DropdownMenuItem variant="destructive" onClick={() => setDialog("end")}>End lease</DropdownMenuItem>}
       </DropdownMenuContent>

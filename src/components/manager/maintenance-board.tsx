@@ -82,7 +82,7 @@ function Card({ card, href, move }: { card: BoardCard; href: string; move: (id: 
     </div>
     <p className="break-words text-sm text-muted-foreground">{card.property} · {card.unit}</p>
     <div className="flex flex-wrap items-center gap-2"><StatusBadge status={card.priority} /><span className="text-xs text-muted-foreground">{card.age}</span></div>
-    <DropdownMenu><DropdownMenuTrigger id={`move-${card.id}`} render={<Button size="sm" variant="outline" aria-label={`Move to another column: ${card.title}`} />}>Move to</DropdownMenuTrigger>
+    <DropdownMenu><DropdownMenuTrigger id={`move-${card.id}`} render={<Button size="sm" variant="secondary" aria-label={`Move to another column: ${card.title}`} />}>Move to</DropdownMenuTrigger>
       <DropdownMenuContent>{maintenanceStatuses.filter((status) => status !== card.status).map((status) =>
         <DropdownMenuItem key={status} onClick={() => move(card.id, status, true)}>{statusLabels[status]}</DropdownMenuItem>)}
       </DropdownMenuContent>

@@ -28,8 +28,8 @@ export function ManagerNav({ onNavigate, badges }: { onNavigate?: () => void; ba
         const active = path === href || (href !== "/app" && path.startsWith(`${href}/`));
         return (
           <Link key={href} href={href} aria-current={active ? "page" : undefined} onClick={onNavigate} className={cn(
-            "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-muted",
-            active ? "bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent" : "text-muted-foreground",
+            "flex h-control-md items-center gap-3 rounded-md px-3 text-sm hover:bg-background",
+            active ? "bg-canvas-active font-semibold text-foreground hover:bg-canvas-active" : "font-medium text-muted-foreground",
           )}>
             <Icon aria-hidden="true" className="size-4" /> {label}{(href === "/app/inquiries" || href === "/app/rent" || href === "/app/maintenance") && badges?.[href]}
           </Link>
@@ -45,7 +45,7 @@ export function MobileManagerNav({ badges }: { badges?: NavBadges }) {
   return (
     <div className="lg:hidden">
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger render={<Button variant="outline" size="icon" aria-label="Open manager navigation" />}>
+        <SheetTrigger render={<Button variant="secondary" size="icon" aria-label="Open manager navigation" />}>
           <Menu aria-hidden="true" />
         </SheetTrigger>
         <SheetContent side="left" className="overflow-y-auto">

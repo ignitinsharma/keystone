@@ -1,24 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
+import { StatusBadge } from "@/components/ui/status-badge";
 import type { Listing } from "@/lib/db/queries/properties";
 import { bedroomLabel, formatINR } from "@/lib/format";
 import { propertyTypeLabels, publicStatusLabels } from "@/lib/public-properties";
 
 export function PropertyStatus({ status }: { status: Listing["status"] }) {
   if (status === "draft") return null;
-  const tint = status === "available" ? "bg-success/15" : status === "partially_occupied" ? "bg-warning/20" : "bg-secondary";
-  return <span className={`inline-flex rounded-full px-2 py-1 text-xs/4 font-medium text-foreground ${tint}`}>{publicStatusLabels[status]}</span>;
+  return <StatusBadge status={status} label={publicStatusLabels[status]} />;
 }
 
-export function PropertyCard({ home, sizes, heading: Heading = "h3" }: { home: Listing; sizes: string; heading?: "h2" | "h3" }) {
-  return <article className="h-full overflow-hidden rounded-xl border bg-card shadow-keystone hover:shadow-keystone-hover">
-    <Link href={`/properties/${home.slug}`} className="block h-full focus-visible:-outline-offset-4">
-      <div className="relative aspect-4/3 bg-secondary">
-        <Image src={home.coverImage} alt={`${home.title} in ${home.city}`} fill sizes={sizes} className="object-cover" />
+export function PropertyCard({ home, sizes, heading: Heading = "h3", eager = false }: { home: Listing; sizes: string; heading?: "h2" | "h3"; eager?: boolean }) {
+  return <article className="h-full">
+    <Link href={`/properties/${home.slug}`} className="group block h-full rounded-lg">
+      <div className="relative aspect-4/3 overflow-hidden rounded-lg bg-secondary">
+        <Image src={home.coverImage} alt={`${home.title} in ${home.city}`} fill sizes={sizes} loading={eager ? "eager" : undefined} className="object-cover" />
       </div>
-      <div className="space-y-2 p-6">
+      <div className="space-y-1 pt-3">
         <p className="text-sm text-muted-foreground">{home.city} · {propertyTypeLabels[home.type]}</p>
-        <Heading className="text-base/6 font-semibold">{home.title}</Heading>
+        <Heading className="text-base/6 font-medium group-hover:text-accent-strong">{home.title}</Heading>
         <p className="text-sm text-muted-foreground">{bedroomLabel(home.minBeds, home.maxBeds)}</p>
         <p className="font-semibold tabular-nums">{home.rent === null ? "Rent on request" : `From ${formatINR(home.rent)}/mo`}</p>
         <PropertyStatus status={home.status} />

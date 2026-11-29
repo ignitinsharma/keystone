@@ -30,7 +30,7 @@ export function PropertyFacts({ home }: { home: PropertyDetail }) {
       })}</ul> : <p>Amenities haven’t been listed yet.</p>}
     </section>
     <section className="space-y-4 border-t pt-8"><h2 className="type-section">Rental units</h2>
-      {home.units.length ? <div className="overflow-hidden rounded-xl border bg-card"><Table aria-label="Rental units">
+      {home.units.length ? <div className="overflow-hidden rounded-lg border bg-card"><Table aria-label="Rental units">
         <TableHeader><TableRow>{["Unit", "Beds", "Baths", "Sq ft", "Monthly rent", "Status"].map((label) => <TableHead key={label} scope="col" className={label === "Monthly rent" ? "text-right" : undefined}>{label}</TableHead>)}</TableRow></TableHeader>
         <TableBody>{home.units.map((unit) => <TableRow key={unit.id}><TableCell className="font-medium">{unit.label}</TableCell><TableCell>{bedroomLabel(unit.bedrooms)}</TableCell><TableCell>{unit.bathrooms}</TableCell><TableCell className="tabular-nums">{unit.sqft}</TableCell><TableCell className="text-right tabular-nums">{formatINR(unit.rent)}/mo</TableCell><TableCell><Badge className={`${unitTints[unit.status]} text-foreground`}>{unitLabels[unit.status]}</Badge></TableCell></TableRow>)}</TableBody>
       </Table></div> : <p>Unit details haven’t been published yet.</p>}

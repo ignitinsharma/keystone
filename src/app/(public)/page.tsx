@@ -6,7 +6,7 @@ import { PinnedHero } from "@/components/public/hero";
 import { CountUp, RevealRail } from "@/components/public/landing-motion";
 import { PropertyCard } from "@/components/public/property-card";
 import { SearchPill } from "@/components/public/search-pill";
-import { buttonVariants } from "@/components/ui/button";
+import { LinkButton } from "@/components/ui/link-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCityStats, getFeaturedProperties, getFilterOptions, getSiteStats } from "@/lib/db/queries/properties";
 import { listingHref } from "@/lib/public-properties";
@@ -27,15 +27,15 @@ async function Landing() {
   const [homes, cities, stats, options] = await Promise.all([getFeaturedProperties(6), getCityStats(), getSiteStats(), getFilterOptions()]);
   const hero = homes[0];
   return <>
-    <PinnedHero photo={hero && <Image src={hero.coverImage} alt={`${hero.title} in ${hero.city}`} fill preload quality={75} sizes="100vw" className="object-cover" />} search={<SearchPill options={options} />} />
+    <PinnedHero photo={hero && <Image src={hero.coverImage} alt={`${hero.title} in ${hero.city}`} fill loading="eager" fetchPriority="high" quality={75} sizes="100vw" className="object-cover" />} search={<SearchPill options={options} />} />
     <section className="public-container public-section space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4"><div className="space-y-2"><p className="eyebrow">Recently listed</p><h2 className="type-section">Featured homes</h2></div><Link href="/properties" className={buttonVariants({ variant: "outline" })}>View all homes <ArrowUpRight aria-hidden="true" /></Link></div>
-      {homes.length ? <RevealRail>{homes.map((home) => <li key={home.slug} className="w-72 shrink-0 snap-start sm:w-80"><PropertyCard home={home} sizes="(min-width: 40rem) 20rem, 18rem" /></li>)}</RevealRail> : <p>No homes are published yet. Check back soon.</p>}
+      <div className="flex flex-wrap items-end justify-between gap-4"><div className="space-y-2"><p className="eyebrow">Recently listed</p><h2 className="type-section">Featured homes</h2></div><LinkButton href="/properties" variant="secondary">View all homes <ArrowUpRight aria-hidden="true" /></LinkButton></div>
+      {homes.length ? <RevealRail>{homes.map((home) => <li key={home.slug} className="w-72 shrink-0 snap-start sm:w-80"><PropertyCard home={home} eager={home.slug === hero?.slug} sizes="(min-width: 40rem) 20rem, 18rem" /></li>)}</RevealRail> : <p>No homes are published yet. Check back soon.</p>}
     </section>
     <section className="bg-card"><div className="public-container public-section space-y-8">
       <div className="space-y-2"><p className="eyebrow">Explore the map</p><h2 className="type-section">Browse by city</h2></div>
-      {cities.length ? <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{cities.map(({ city, coverImage, total }) => <li key={city}><Link href={listingHref({ city })} className="group block overflow-hidden rounded-xl border bg-card">
-        <div className="relative aspect-4/3 overflow-hidden bg-secondary"><Image src={coverImage} alt={`A listed home in ${city}`} fill sizes="(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw" className="object-cover transition-transform duration-250 ease-keystone group-hover:scale-103 motion-reduce:transform-none" /></div>
+      {cities.length ? <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{cities.map(({ city, coverImage, total }) => <li key={city}><Link href={listingHref({ city })} className="group block rounded-lg">
+        <div className="relative aspect-4/3 overflow-hidden rounded-lg bg-secondary"><Image src={coverImage} alt={`A listed home in ${city}`} fill sizes="(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw" className="object-cover transition-transform duration-250 ease-keystone group-hover:scale-103 motion-reduce:transform-none" /></div>
         <div className="p-4"><h3 className="font-semibold">{city}</h3><p className="text-sm text-muted-foreground">{total} {total === 1 ? "property" : "properties"}</p></div>
       </Link></li>)}</ul> : <p>City guides will appear when homes are published.</p>}
     </div></section>
@@ -46,6 +46,6 @@ async function Landing() {
     <section className="border-t bg-card"><div className="public-container public-section space-y-8"><h2 className="type-section">Keystone in numbers</h2>
       <dl className="grid gap-8 sm:grid-cols-3">{([["Listed properties", stats.properties], ["Rental units", stats.units], ["Cities", stats.cities]] as const).map(([label, value]) => <div key={label}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-2 text-5xl/none font-semibold"><CountUp value={value} /></dd></div>)}</dl>
     </div></section>
-    <section className="bg-primary text-primary-foreground"><div className="public-container flex flex-wrap items-center justify-between gap-6 py-12"><div className="space-y-2"><h2 className="type-section">Managing rental homes?</h2><p>See how Keystone keeps listings, leases, and maintenance in one workspace.</p></div><Link href="/login" className={buttonVariants({ variant: "outline", size: "lg", className: "rounded-full" })}>Try the demo <ArrowUpRight aria-hidden="true" /></Link></div></section>
+    <section className="bg-primary text-primary-foreground"><div className="public-container flex flex-wrap items-center justify-between gap-6 py-12"><div className="space-y-2"><h2 className="type-section">Managing rental homes?</h2><p>See how Keystone keeps listings, leases, and maintenance in one workspace.</p></div><LinkButton href="/login" variant="secondary" size="lg">Try the demo <ArrowUpRight aria-hidden="true" /></LinkButton></div></section>
   </>;
 }

@@ -6,7 +6,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { updateInquiryStatus } from "@/lib/actions/manager-inquiries";
 import type { getManagerInbox } from "@/lib/db/queries/manager-inquiries";
 import { inquiryStatuses, statusLabels } from "@/lib/manager-status";
-import { Field, selectClass } from "./fields";
+import { Field, NativeSelect } from "./fields";
 import { MutationForm } from "./mutation-form";
 
 type Detail = NonNullable<Awaited<ReturnType<typeof getManagerInbox>>["detail"]>;
@@ -23,7 +23,7 @@ export function InquiryDetails({ detail, closeHref, received, visit }: { detail:
         </dl>
         {detail.publication !== "draft" && <Link className="block text-sm underline" href={`/properties/${detail.slug}`}>View public page</Link>}
         <MutationForm action={updateInquiryStatus.bind(null, detail.id)} label="Save status" success="Inquiry status updated.">{(errors) =>
-          <Field name="status" label="Inquiry status" error={errors.status}>{(attrs) => <select {...attrs} key={detail.status} className={selectClass} defaultValue={detail.status}>{inquiryStatuses.map((status) => <option value={status} key={status}>{statusLabels[status]}</option>)}</select>}</Field>
+          <Field name="status" label="Inquiry status" error={errors.status}>{(attrs) => <NativeSelect {...attrs} key={detail.status} defaultValue={detail.status}>{inquiryStatuses.map((status) => <option value={status} key={status}>{statusLabels[status]}</option>)}</NativeSelect>}</Field>
         }</MutationForm>
       </div>
     </SheetContent>

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Brand } from "@/components/brand";
 import { ManagerNav, MobileManagerNav } from "@/components/manager/navigation";
 import { UserMenu } from "@/components/manager/user-menu";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toaster } from "@/components/ui/sonner";
 import { getWorkspaceSession } from "@/lib/auth/manager";
@@ -36,7 +37,7 @@ export default function ManagerLayout({ children }: { children: React.ReactNode 
             <span className="hidden text-sm font-medium sm:inline">Manager workspace</span>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
-            <Link href="/" className="flex items-center gap-1 text-sm text-muted-foreground hover:underline">Public site <ArrowUpRight aria-hidden="true" className="size-4" /></Link>
+            <Link href="/" className="flex shrink-0 items-center gap-1 text-sm whitespace-nowrap text-muted-foreground hover:underline">Public site <ArrowUpRight aria-hidden="true" className="size-4" /></Link>
             <Suspense fallback={<Skeleton className="h-8 w-32" />}>
               <ManagerAccount />
             </Suspense>
@@ -52,7 +53,7 @@ export default function ManagerLayout({ children }: { children: React.ReactNode 
   );
 }
 
-function BadgeSkeleton() { return <Skeleton className="ml-auto h-4 w-6 rounded-full" />; }
+function BadgeSkeleton() { return <Skeleton className="ml-auto h-4 w-6 rounded-sm" />; }
 
 const navCounts = {
   inquiries: [getNewInquiryCount, "new inquiries"], rent: [getOverdueCount, "overdue payments"], maintenance: [getOpenMaintenanceCount, "open maintenance requests"],
@@ -62,14 +63,14 @@ async function NavCount({ kind }: { kind: keyof typeof navCounts }) {
   await connection();
   const [query, label] = navCounts[kind];
   const count = await query().catch(() => 0);
-  return count ? <span className="ml-auto rounded-full bg-accent px-2 text-xs tabular-nums" aria-label={`${count} ${label}`}>{count}</span> : null;
+  return count ? <Badge className="ml-auto tabular-nums" aria-label={`${count} ${label}`}>{count}</Badge> : null;
 }
 
 async function ManagerAccount() {
   await connection();
   const session = await getWorkspaceSession();
   return <div className="flex flex-wrap items-center justify-end gap-2">
-    {session.status === "manager" && session.isDemo && <span className="whitespace-nowrap rounded-full bg-accent px-2 py-1 text-xs font-medium">Demo data</span>}
+    {session.status === "manager" && session.isDemo && <Badge tone="neutral">Demo data</Badge>}
     <UserMenu name={session.status === "manager" ? session.name : "Account"} />
   </div>;
 }

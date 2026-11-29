@@ -34,7 +34,7 @@ const type = [
   ["Caption · 12px", "text-xs/4 text-muted-foreground", "Available from September"],
 ] as const;
 const spacing = [[8, "w-2"], [16, "w-4"], [24, "w-6"], [32, "w-8"], [48, "w-12"], [64, "w-16"], [96, "w-24"], [128, "w-32"]] as const;
-const variants = ["default", "outline", "secondary", "ghost", "destructive", "link"] as const;
+const variants = ["primary", "secondary", "ghost", "destructive"] as const;
 
 function Sample({ title, children }: { title: string; children: React.ReactNode }) {
   return <section className="space-y-6 border-t pt-8"><h2 className="type-section">{title}</h2>{children}</section>;
@@ -52,7 +52,7 @@ export default function DesignPage() {
       <Sample title="Color">
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {colors.map(([name, color]) => (
-            <li key={name} className="overflow-hidden rounded-xl border bg-card">
+            <li key={name} className="overflow-hidden rounded-lg border bg-card">
               <div className={`h-16 border-b ${color}`} />
               <div className="break-words p-3"><p className="text-sm font-medium">{name}</p><p className="font-mono text-xs text-muted-foreground">{color}</p></div>
             </li>
@@ -69,21 +69,20 @@ export default function DesignPage() {
           {spacing.map(([size, width]) => <div key={size} className="space-y-2 text-xs"><div className={`h-6 bg-accent ${width}`} />{size}px</div>)}
         </div>
         <div className="flex flex-wrap gap-4 text-sm">
-          <span className="rounded-lg border bg-card p-4">12px control</span>
-          <span className="rounded-xl border bg-card p-4 shadow-keystone">20px card · soft shadow</span>
-          <span className="rounded-xl border bg-card p-4 shadow-keystone-hover">Hover shadow</span>
-          <span className="rounded-4xl border bg-card p-4">9999px pill</span>
+          <span className="rounded-sm border bg-card p-4">Small · badge</span>
+          <span className="rounded-md border bg-card p-4">Medium · control</span>
+          <span className="rounded-lg border bg-card p-4">Large · card</span>
         </div>
         <p className="text-sm text-muted-foreground">Motion: ease-out cubic (0.22, 1, 0.36, 1); 200–300ms UI, 600–900ms reveals, 60–80ms stagger. Reduced motion is respected.</p>
       </Sample>
       <Sample title="Buttons and badges">
-        <div className="flex flex-wrap gap-2">{variants.map((variant) => <Button key={variant} variant={variant} className="capitalize">{variant}</Button>)}<Button disabled>Disabled</Button><Button className="rounded-4xl">Request a visit</Button></div>
+        <div className="flex flex-wrap gap-2">{variants.map((variant) => <Button key={variant} variant={variant} className="capitalize">{variant}</Button>)}<Button disabled>Disabled</Button><Button>Request a visit</Button></div>
         <div className="flex flex-wrap items-center gap-2">
-          {(["xs", "sm", "default", "lg"] as const).map((size) => <Button key={size} size={size} variant="outline">{size}</Button>)}
-          {(["icon-xs", "icon-sm", "icon", "icon-lg"] as const).map((size) => <Button key={size} size={size} variant="outline" aria-label={`Open listing (${size})`}><ArrowUpRight aria-hidden="true" /></Button>)}
+          {(["sm", "md", "lg"] as const).map((size) => <Button key={size} size={size} variant="secondary">{size}</Button>)}
+          {(["icon-sm", "icon"] as const).map((size) => <Button key={size} size={size} variant="secondary" aria-label={`Open listing (${size})`}><ArrowUpRight aria-hidden="true" /></Button>)}
         </div>
         <div className="flex flex-wrap gap-2">
-          {variants.map((variant) => <Badge key={variant} variant={variant} className="capitalize">{variant}</Badge>)}
+          <Badge tone="neutral">Demo data</Badge><Badge>Draft</Badge>
           <Badge className="bg-success/15 text-foreground">Rent paid</Badge><Badge className="bg-warning/20 text-foreground">Due soon</Badge><Badge className="bg-destructive/15 text-foreground">Overdue</Badge>
         </div>
       </Sample>
@@ -111,7 +110,7 @@ export default function DesignPage() {
         </div>
       </Sample>
       <Sample title="Table and avatar">
-        <div className="rounded-xl border bg-card p-4">
+        <div className="rounded-lg border bg-card p-4">
           <Table>
             <TableCaption>Example rent ledger</TableCaption>
             <TableHeader><TableRow><TableHead scope="col">Tenant</TableHead><TableHead scope="col">Status</TableHead><TableHead scope="col" className="text-right">Rent</TableHead></TableRow></TableHeader>

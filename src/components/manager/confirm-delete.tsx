@@ -15,7 +15,7 @@ export function ConfirmDelete({ title, description, action, children, confirm = 
     {!onClose && <DialogTrigger render={<Button variant="ghost" size="sm" />}>{children ?? "Delete"}</DialogTrigger>}
     <DialogContent><DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>{description}</DialogDescription></DialogHeader>
       {error && <p role="alert" className="rounded-lg bg-destructive/10 p-2">{error}</p>}
-      <DialogFooter><Button variant="outline" disabled={pending} onClick={close}>Cancel</Button><Button variant="destructive" disabled={pending} onClick={() => start(async () => {
+      <DialogFooter><Button variant="secondary" disabled={pending} onClick={close}>Cancel</Button><Button variant="confirm" disabled={pending} onClick={() => start(async () => {
         const fallback = "Couldn’t complete this change. Please try again.";
         const result = await action().catch((): ManagerResult => ({ error: fallback }));
         if (result.ok) { close(); toast.success(completed); onSuccess?.(); }

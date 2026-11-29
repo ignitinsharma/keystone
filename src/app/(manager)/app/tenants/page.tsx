@@ -72,7 +72,7 @@ async function TenantsContent({ searchParams }: Pick<PageProps<"/app/tenants">, 
 
 async function LeasePayments({ id }: { id: string }) {
   const payments = await getManagerLeasePayments(id);
-  return payments.length ? <ul className="divide-y rounded-xl border bg-card px-4">{payments.map((payment) => <li key={payment.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
+  return payments.length ? <ul className="divide-y rounded-lg border bg-card px-4">{payments.map((payment) => <li key={payment.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
     <div>{formatDate(payment.dueDate)}{payment.paidAt && <p className="text-xs text-muted-foreground">Paid {formatDate(payment.paidAt)}</p>}</div><span className="tabular-nums">{formatINR(payment.amount)}</span><StatusBadge status={payment.status} />
   </li>)}</ul> : <EmptyWorkspace>No payments were scheduled for this lease.</EmptyWorkspace>;
 }

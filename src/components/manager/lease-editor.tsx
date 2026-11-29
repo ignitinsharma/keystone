@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { createLease } from "@/lib/actions/manager-leases";
 import type { getManagerTenants, getVacantUnits } from "@/lib/db/queries/manager-tenants";
 import { EditDialog } from "./edit-dialog";
-import { Field, selectClass } from "./fields";
+import { Field, NativeSelect } from "./fields";
 import { MutationForm } from "./mutation-form";
 
 type Unit = Awaited<ReturnType<typeof getVacantUnits>>[number];
@@ -21,12 +21,12 @@ function NewLeaseForm({ tenants, units, close }: { tenants: Awaited<ReturnType<t
   const [rent, setRent] = useState("");
   const groups = Map.groupBy(units, (unit) => unit.propertyId);
   return <MutationForm action={createLease} label="Create lease" success="Lease created." onSuccess={close}>{(errors) => <>
-    <Field name="tenantId" label="Tenant" error={errors.tenantId}>{(attrs) => <select {...attrs} required className={selectClass} defaultValue="">
+    <Field name="tenantId" label="Tenant" error={errors.tenantId}>{(attrs) => <NativeSelect {...attrs} required defaultValue="">
       <option value="" disabled>Choose tenant</option>{tenants.map((tenant) => <option key={tenant.id} value={tenant.id}>{tenant.name}</option>)}
-    </select>}</Field>
-    <Field name="unitId" label="Vacant unit" error={errors.unitId}>{(attrs) => <select {...attrs} required className={selectClass} defaultValue="" onChange={(event) => setRent(String(units.find((unit) => unit.id === event.target.value)?.rent ?? ""))}>
+    </NativeSelect>}</Field>
+    <Field name="unitId" label="Vacant unit" error={errors.unitId}>{(attrs) => <NativeSelect {...attrs} required defaultValue="" onChange={(event) => setRent(String(units.find((unit) => unit.id === event.target.value)?.rent ?? ""))}>
       <option value="" disabled>Choose unit</option>{[...groups].map(([id, group]) => <optgroup key={id} label={group[0].property}>{group.map((unit) => <option key={unit.id} value={unit.id}>{unit.label}</option>)}</optgroup>)}
-    </select>}</Field>
+    </NativeSelect>}</Field>
     <Field name="startDate" label="Start date" error={errors.startDate}>{(attrs) => <Input {...attrs} required type="date" />}</Field>
     <Field name="endDate" label="End date" error={errors.endDate}>{(attrs) => <Input {...attrs} required type="date" />}</Field>
     <Field name="monthlyRent" label="Monthly rent (₹)" error={errors.monthlyRent}>{(attrs) => <Input {...attrs} required type="number" min={1} value={rent} onChange={(event) => setRent(event.target.value)} />}</Field>

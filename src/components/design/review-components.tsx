@@ -15,7 +15,7 @@ export function InteractiveExamples() {
     <div className="space-y-6">
       <div className="flex flex-wrap gap-2">
         <Dialog>
-          <DialogTrigger render={<Button variant="outline" />}>Open dialog</DialogTrigger>
+          <DialogTrigger render={<Button variant="secondary" />}>Open dialog</DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Visit details</DialogTitle>
@@ -24,18 +24,18 @@ export function InteractiveExamples() {
           </DialogContent>
         </Dialog>
         <Sheet>
-          <SheetTrigger render={<Button variant="outline" />}>Open sheet</SheetTrigger>
+          <SheetTrigger render={<Button variant="secondary" />}>Open sheet</SheetTrigger>
           <SheetContent>
             <SheetHeader><SheetTitle>Property notes</SheetTitle><SheetDescription>Things to look for during a visit.</SheetDescription></SheetHeader>
           </SheetContent>
         </Sheet>
         <DropdownMenu>
-          <DropdownMenuTrigger render={<Button variant="outline" />}>Listing actions</DropdownMenuTrigger>
+          <DropdownMenuTrigger render={<Button variant="secondary" />}>Listing actions</DropdownMenuTrigger>
           <DropdownMenuContent>
             <DropdownMenuItem onClick={() => toast("Listing saved for this preview.")}>Save listing</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <Button variant="outline" onClick={() => toast.success("Done: Visit details reviewed.")}>Show toast</Button>
+        <Button variant="secondary" onClick={() => toast.success("Done: Visit details reviewed.")}>Show toast</Button>
       </div>
       <div className="grid gap-6 sm:grid-cols-2">
         <Tabs defaultValue="overview">

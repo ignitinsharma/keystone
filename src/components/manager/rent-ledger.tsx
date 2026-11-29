@@ -58,7 +58,7 @@ export function RentLedger({ rows, today, month, filter, query }: { rows: Row[];
 
   return <>
     <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
-    <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{stats.map(([label, value, note]) => <div key={label} className="rounded-xl border bg-card p-4">
+    <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{stats.map(([label, value, note]) => <div key={label} className="rounded-lg border bg-card p-4">
       <dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-2 text-2xl/8 font-semibold tabular-nums">{value}</dd><dd className="text-xs text-muted-foreground">{note}</dd>
     </div>)}</dl>
     <WorkspaceTabs label="Payment status" items={rentFilters.map((status) => ({ label: status === "all" ? "All" : statusLabels[status], href: href(status), active: status === filter,
@@ -71,7 +71,7 @@ export function RentLedger({ rows, today, month, filter, query }: { rows: Row[];
           <TableCell><StatusBadge status={row.status} /></TableCell><TableCell>{row.paidAt ? formatDate(row.paidAt) : "—"}</TableCell>
           <TableCell><div className="flex items-center gap-2">
             {row.status !== "paid" && <Button size="sm" onClick={() => mark(row.id, true)}>Mark as paid</Button>}
-            <DropdownMenu><DropdownMenuTrigger render={<Button size="sm" variant="outline" aria-label={`Payment actions for ${row.tenant}`} />}>Actions</DropdownMenuTrigger>
+            <DropdownMenu><DropdownMenuTrigger render={<Button size="sm" variant="secondary" aria-label={`Payment actions for ${row.tenant}`} />}>Actions</DropdownMenuTrigger>
               <DropdownMenuContent align="end"><DropdownMenuItem onClick={() => mark(row.id, row.status !== "paid")}>{row.status === "paid" ? "Mark as unpaid" : "Mark as paid"}</DropdownMenuItem></DropdownMenuContent>
             </DropdownMenu>
           </div></TableCell></TableRow>)}</TableBody>

@@ -7,6 +7,7 @@ import { EditRequest, MaintenanceEditor } from "@/components/manager/maintenance
 import { PageHeader } from "@/components/manager/page-header";
 import { EmptyWorkspace, WorkspaceSearch, WorkspaceSkeleton } from "@/components/manager/workspace-controls";
 import { WorkspaceSheet } from "@/components/manager/workspace-sheet";
+import { Field, NativeSelect } from "@/components/manager/fields";
 import { getMaintenanceUnits, getManagerMaintenance } from "@/lib/db/queries/manager-maintenance";
 import { statusLabels } from "@/lib/manager-status";
 import { daysBetween, priorities, todayInIndia } from "@/lib/status";
@@ -14,6 +15,7 @@ import { searchInput } from "@/lib/validation/workspace";
 
 export const metadata = { title: "Maintenance" };
 const path = "/app/maintenance";
+const priorityOptions = [{ value: "", label: "All priorities" }, ...priorities.map((value) => ({ value, label: statusLabels[value] }))];
 const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
 const ageFormat = new Intl.RelativeTimeFormat("en-IN", { numeric: "always" });
 
@@ -45,7 +47,7 @@ async function MaintenanceContent({ searchParams }: Pick<PageProps<"/app/mainten
   return <div className="space-y-6">
     <PageHeader title="Maintenance" description="Track repairs from the first report through to completion." actions={<MaintenanceEditor units={units} />} />
     <WorkspaceSearch path={path} label="Search requests" value={query} params={showAll ? { done: "all" } : undefined}>
-      <label className="grid gap-2 text-sm font-medium">Priority<select name="priority" key={priority} defaultValue={priority ?? ""} className="h-8 rounded-lg border border-input bg-card px-2 text-sm"><option value="">All priorities</option>{priorities.map((value) => <option key={value} value={value}>{statusLabels[value]}</option>)}</select></label>
+      <Field name="priority" label="Priority">{(attrs) => <NativeSelect {...attrs} key={priority ?? "all"} defaultValue={priority ?? ""}>{priorityOptions.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</NativeSelect>}</Field>
     </WorkspaceSearch>
     {!cards.length && <EmptyWorkspace>{query || priority ? <>No matching requests. <Link href={path} className="underline">Clear filters</Link></> : "Use New request to report a repair."}</EmptyWorkspace>}
     <MaintenanceBoard cards={cards} showAll={showAll} baseHref={href(showAll)} allHref={href(!showAll)} />

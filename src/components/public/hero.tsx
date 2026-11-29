@@ -20,7 +20,7 @@ export function PinnedHero({ photo, search }: { photo: ReactNode; search: ReactN
   return <section ref={section} className="hero-track">
     {animate && <Suspense fallback={null}><HeroScroll section={section} frame={frame} heading={heading} /></Suspense>}
     <div className="hero-inner isolate grid items-end bg-background">
-      <div ref={frame} className="hero-frame absolute inset-0 -z-10 overflow-hidden bg-foreground">
+      <div ref={frame} className="hero-frame absolute inset-0 -z-10 overflow-hidden rounded-lg bg-foreground">
         {photo}
         <div className="hero-photo-overlay absolute inset-0" />
       </div>

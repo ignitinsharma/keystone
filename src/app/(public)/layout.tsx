@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { SmoothScroll } from "@/components/public/smooth-scroll";
-import { buttonVariants } from "@/components/ui/button";
+import { LinkButton } from "@/components/ui/link-button";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -14,7 +14,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             <nav aria-label="Public" className="flex items-center gap-2 whitespace-nowrap text-xs font-medium sm:gap-6 sm:text-sm">
               <Link href="/properties" className="inline-flex min-h-11 items-center hover:underline">Properties</Link>
               <Link href="/login" className="inline-flex min-h-11 items-center hover:underline">Manager login</Link>
-              <Link href="/properties" className={buttonVariants({ size: "lg", className: "rounded-full px-2 sm:px-4" })}>Request a visit</Link>
+              <LinkButton href="/properties" size="md">Request a visit</LinkButton>
             </nav>
           </div>
         </header>
