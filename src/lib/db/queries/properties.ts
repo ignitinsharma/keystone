@@ -1,7 +1,8 @@
 import "server-only";
-import { and, asc, count, countDistinct, desc, eq, gte, ilike, lte, max, min, ne, or, sql } from "drizzle-orm";
+import { and, asc, count, countDistinct, desc, eq, gte, lte, max, min, ne, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import type { PropertyFilters } from "@/lib/public-properties";
+import { searchColumns } from "@/lib/search";
 import { getDb } from "../client";
 import { properties, propertyImages, units } from "../schema";
 
@@ -59,13 +60,12 @@ export async function searchProperties(filters: PropertyFilters) {
   cacheLife(lifetime);
   cacheTag("properties");
   const { db, items, metrics } = listingSource();
-  const q = filters.q ? `%${filters.q.replace(/[\\%_]/g, "\\$&")}%` : undefined;
   const where = and(visible, filters.city ? eq(properties.city, filters.city) : undefined,
     filters.type ? eq(properties.type, filters.type) : undefined,
     filters.minPrice !== undefined ? gte(metrics.rent, filters.minPrice) : undefined,
     filters.maxPrice !== undefined ? lte(metrics.rent, filters.maxPrice) : undefined,
     filters.beds !== undefined ? sql`EXISTS (SELECT 1 FROM ${units} WHERE ${units.propertyId} = ${properties.id} AND ${units.bedrooms} = ${filters.beds})` : undefined,
-    q ? or(ilike(properties.title, q), ilike(properties.city, q), ilike(properties.address, q)) : undefined);
+    searchColumns(filters.q ?? "", properties.title, properties.city, properties.state, properties.address));
   const pageSize = 9;
   const [{ total }] = await db.select({ total: count() }).from(properties).leftJoin(metrics, eq(properties.id, metrics.propertyId)).where(where);
   const page = Math.min(filters.page, Math.max(1, Math.ceil(total / pageSize)));

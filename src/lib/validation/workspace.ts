@@ -9,7 +9,7 @@ export const dateInput = z.iso.date("Choose a valid date.").refine((date) => dat
 export const leaseInput = z.object({ tenantId: managerId, unitId: managerId, startDate: dateInput, endDate: dateInput, monthlyRent: money.refine((rent) => rent > 0, "Enter a positive rent."), deposit: money })
   .refine(({ startDate, endDate }) => endDate > startDate, { path: ["endDate"], message: "End date must be after the start date." });
 
-export const searchInput = z.string().trim().max(120).catch("");
+export { searchInput } from "../search";
 export const monthInput = z.string().regex(/^(?:19\d\d|[2-9]\d{3})-(?:0[1-9]|1[0-2])$/);
 export const requestFields = z.object({ title: z.string().trim().min(2, "Enter a title.").max(120), description: z.string().trim().min(1, "Enter a description.").max(3000), priority: z.enum(priorities) });
 export const newRequestInput = requestFields.extend({ propertyId: managerId, unitId: managerId });

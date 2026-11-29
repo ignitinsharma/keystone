@@ -1,8 +1,8 @@
 import "server-only";
-import { and, count, desc, eq, ilike, or } from "drizzle-orm";
+import { and, count, desc, eq } from "drizzle-orm";
 import { requireManager } from "@/lib/auth/require-manager";
 import { inboxFilters } from "@/lib/validation/manager-inquiries";
-import { likeText } from "@/lib/validation/manager-properties";
+import { searchColumns } from "@/lib/search";
 import { getDb } from "../client";
 import { inquiries, properties } from "../schema";
 
@@ -17,7 +17,7 @@ export async function getManagerInbox(input: unknown) {
   const owner = await requireManager();
   const filters = inboxFilters.parse(input);
   const db = getDb();
-  const where = and(eq(properties.ownerId, owner.id), filters.q ? or(ilike(inquiries.name, likeText(filters.q)), ilike(inquiries.email, likeText(filters.q))) : undefined);
+  const where = and(eq(properties.ownerId, owner.id), searchColumns(filters.q, inquiries.name, inquiries.email, inquiries.phone, properties.title, inquiries.message));
   const select = () => db.select({ id: inquiries.id, name: inquiries.name, preferredDate: inquiries.preferredDate,
     received: inquiries.createdAt, status: inquiries.status, property: properties.title })
     .from(inquiries).innerJoin(properties, eq(inquiries.propertyId, properties.id));

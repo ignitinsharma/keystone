@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/ui/link-button";
+import { RowActions } from "./row-actions";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { endLease, renewLease } from "@/lib/actions/manager-leases";
 import type { getManagerLeases } from "@/lib/db/queries/manager-tenants";
@@ -17,12 +18,11 @@ export function LeaseRowActions({ lease, href }: { lease: Awaited<ReturnType<typ
   const [dialog, setDialog] = useState<"renew" | "end" | null>(null);
   const close = () => setDialog(null);
   return <>
-    <DropdownMenu><DropdownMenuTrigger render={<Button size="sm" variant="secondary" aria-label={`Actions for ${lease.tenant}’s lease`} />}>Actions</DropdownMenuTrigger>
-      <DropdownMenuContent align="end"><DropdownMenuItem nativeButton={false} render={<Link href={href} scroll={false} />}>View details</DropdownMenuItem>
-        {lease.status !== "ended" && <DropdownMenuItem onClick={() => setDialog("renew")}>Renew</DropdownMenuItem>}
-        {lease.storedStatus !== "ended" && <DropdownMenuItem variant="destructive" onClick={() => setDialog("end")}>End lease</DropdownMenuItem>}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <RowActions edit={<LinkButton href={href} scroll={false} variant="ghost" size="sm">Edit</LinkButton>}>
+      <DropdownMenuItem nativeButton={false} render={<Link href={href} scroll={false} />}>View details</DropdownMenuItem>
+      {lease.status !== "ended" && <DropdownMenuItem onClick={() => setDialog("renew")}>Renew</DropdownMenuItem>}
+      {lease.storedStatus !== "ended" && <DropdownMenuItem variant="destructive" onClick={() => setDialog("end")}>End lease</DropdownMenuItem>}
+    </RowActions>
     {dialog === "renew" && <Dialog open onOpenChange={(open) => { if (!open) close(); }}>
       <DialogContent><DialogHeader><DialogTitle>Renew {lease.tenant}’s lease</DialogTitle><DialogDescription>Current end date: {formatDate(lease.endDate)}. Additional rent payments will be scheduled.</DialogDescription></DialogHeader>
         <MutationForm action={renewLease.bind(null, lease.id)} label="Renew lease" success="Lease renewed." onSuccess={close}>{(errors) =>

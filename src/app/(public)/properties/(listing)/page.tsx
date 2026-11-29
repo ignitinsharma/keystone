@@ -1,10 +1,12 @@
+import { connection } from "next/server";
+import { ClearFilters, FilterResults, UrlFilters } from "@/components/ui/url-filters";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FilterBar } from "@/components/public/filter-bar";
 import { PropertyCard } from "@/components/public/property-card";
 import { LinkButton } from "@/components/ui/link-button";
 import { getFilterOptions, searchProperties } from "@/lib/db/queries/properties";
-import { listingHref } from "@/lib/public-properties";
+import { filterHref } from "@/lib/url-filters";
 import { parsePropertyFilters } from "@/lib/validation/property-filters";
 import { ListingsSkeleton } from "@/components/public/listings-skeleton";
 
@@ -18,20 +20,28 @@ export default function PropertiesPage({ searchParams }: PageProps<"/properties"
 }
 
 async function Results({ searchParams }: Pick<PageProps<"/properties">, "searchParams">) {
-  const filters = parsePropertyFilters(await searchParams);
-  const [{ items, total, page, pageSize }, options] = await Promise.all([searchProperties(filters), getFilterOptions()]);
+  await connection();
+  const params = await searchParams;
+  const options = await getFilterOptions();
+  const parsed = parsePropertyFilters(params);
+  const filters = { ...parsed, city: options.cities.includes(parsed.city ?? "") ? parsed.city : undefined };
+  const values = {
+    q: filters.q ?? "", city: filters.city ?? "", type: filters.type ?? "", beds: String(filters.beds ?? ""),
+    minPrice: String(filters.minPrice ?? ""), maxPrice: String(filters.maxPrice ?? ""), sort: filters.sort === "newest" ? "" : filters.sort,
+  };
+  const { items, total, page, pageSize } = await searchProperties(filters);
   const pages = Math.ceil(total / pageSize);
-  return <>
+  return <UrlFilters values={values}>
     <FilterBar filters={filters} options={options} />
-    <section className="public-container space-y-6 pb-24 pt-8" aria-label="Property results">
+    <FilterResults><section className="public-container space-y-6 pb-24 pt-8" aria-label="Property results">
       <p role="status" className="text-sm text-muted-foreground">{total} {total === 1 ? "property" : "properties"} found{filters.city ? ` in ${filters.city}` : ""}</p>
        {items.length ? <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{items.map((home, index) => <li key={home.slug}><PropertyCard home={home} eager={index < 3} heading="h2" sizes="(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw" /></li>)}</ul>
-        : <div className="space-y-3 rounded-lg border bg-card p-6"><h2 className="type-section">No homes match those filters</h2><p>Try a different city or a wider rent range.</p><LinkButton href="/properties" variant="secondary">Clear filters</LinkButton></div>}
+        : <div className="space-y-3 rounded-lg border bg-card p-6"><h2 className="type-section">No homes match those filters</h2><p>Try a different city or a wider rent range.</p><ClearFilters /></div>}
       {pages > 1 && <nav className="flex flex-wrap items-center gap-4 text-sm" aria-label="Property pages">
-        {page > 1 && <LinkButton href={listingHref({ ...filters, page: page - 1 })} rel="prev" variant="secondary">Previous</LinkButton>}
+        {page > 1 && <LinkButton href={filterHref("/properties", params, { page: String(page - 1) })} rel="prev" variant="secondary">Previous</LinkButton>}
         <span>Page {page} of {pages}</span>
-        {page < pages && <LinkButton href={listingHref({ ...filters, page: page + 1 })} rel="next" variant="secondary">Next</LinkButton>}
+        {page < pages && <LinkButton href={filterHref("/properties", params, { page: String(page + 1) })} rel="next" variant="secondary">Next</LinkButton>}
       </nav>}
-    </section>
-  </>;
+    </section></FilterResults>
+  </UrlFilters>;
 }

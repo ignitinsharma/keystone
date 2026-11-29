@@ -1,7 +1,8 @@
 import "server-only";
-import { and, asc, count, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, sql } from "drizzle-orm";
 import { requireManager } from "@/lib/auth/require-manager";
-import { likeText, managerFilters, managerId } from "@/lib/validation/manager-properties";
+import { managerFilters, managerId } from "@/lib/validation/manager-properties";
+import { searchColumns } from "@/lib/search";
 import { getDb } from "../client";
 import { properties, propertyImages, units } from "../schema";
 
@@ -10,7 +11,7 @@ export async function getManagerProperties(params: unknown) {
   const filters = managerFilters.parse(params);
   const db = getDb();
   const where = and(eq(properties.ownerId, id), filters.status ? eq(properties.status, filters.status) : undefined,
-    filters.q ? or(ilike(properties.title, likeText(filters.q)), ilike(properties.city, likeText(filters.q))) : undefined);
+    searchColumns(filters.q, properties.title, properties.city, properties.state, properties.address));
   const [{ total }] = await db.select({ total: count() }).from(properties).where(where);
   const pages = Math.max(1, Math.ceil(total / 10));
   const page = Math.min(filters.page, pages);

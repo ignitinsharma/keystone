@@ -1,17 +1,11 @@
-import { Button } from "@/components/ui/button";
-import { SearchField } from "@/components/ui/search-field";
 import { FilterBar } from "@/components/ui/filter-bar";
-import { Field } from "@/components/ui/field";
+import { ClearFilters, FilterText } from "@/components/ui/url-filters";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export { FilterTabs as WorkspaceTabs } from "@/components/ui/filter-tabs";
 
-export function WorkspaceSearch({ path, value, label, params, children, maxLength = 120, submitLabel = "Apply" }: { path: string; value: string; label: string; params?: Record<string, string>; children?: React.ReactNode; maxLength?: number; submitLabel?: string }) {
-  return <form action={path}><FilterBar>
-    {Object.entries(params ?? {}).filter(([, val]) => val).map(([key, val]) => <input key={key} type="hidden" name={key} value={val} />)}
-    <Field name="q" label={label}>{(attrs) => <SearchField {...attrs} key={value} maxLength={maxLength} defaultValue={value} />}</Field>
-    {children}<Button type="submit" variant="secondary">{submitLabel}</Button>
-  </FilterBar></form>;
+export function WorkspaceSearch({ label, children }: { label: string; children?: React.ReactNode }) {
+  return <FilterBar><FilterText label={label} />{children}<ClearFilters /></FilterBar>;
 }
 
 export function WorkspaceSkeleton({ label }: { label: string }) {

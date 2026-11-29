@@ -1,3 +1,6 @@
+import { filterHref } from "@/lib/url-filters";
+import { connection } from "next/server";
+import { FilterResults, UrlFilters } from "@/components/ui/url-filters";
 import Link from "next/link";
 import { Suspense } from "react";
 import { InquiryDetails } from "@/components/manager/inquiry-details";
@@ -20,22 +23,20 @@ export default function InquiriesPage({ searchParams }: PageProps<"/app/inquirie
 }
 
 async function Inbox({ searchParams }: Pick<PageProps<"/app/inquiries">, "searchParams">) {
-  const { items, counts, filters, detail } = await getManagerInbox(await searchParams);
+  await connection();
+  const params = await searchParams;
+  const { items, counts, filters, detail } = await getManagerInbox(params);
   const total = counts.new + counts.contacted + counts.closed;
-  function href(status?: typeof filters.status, selected?: string) {
-    const params = new URLSearchParams();
-    if (status) params.set("status", status);
-    if (filters.q) params.set("q", filters.q);
-    if (selected) params.set("inquiry", selected);
-    return params.size ? `/app/inquiries?${params}` : "/app/inquiries";
-  }
-  return <div className="space-y-4">
-    <FilterTabs label="Inquiry status filters" items={([undefined, ...inquiryStatuses] as const).map((status) => ({ label: status ? statusLabels[status] : "All", href: href(status), active: status === filters.status, count: status ? counts[status] : total }))} />
-    <WorkspaceSearch path="/app/inquiries" label="Name or email" value={filters.q ?? ""} params={{ status: filters.status ?? "" }} maxLength={100} submitLabel="Search" />
+  const href = (patch: { status?: string; inquiry?: string; page?: undefined }) => filterHref("/app/inquiries", params, patch);
+  return <UrlFilters values={{ q: filters.q, status: filters.status ?? "" }}><div className="space-y-4">
+    <FilterTabs label="Inquiry status filters" items={([undefined, ...inquiryStatuses] as const).map((status) => ({ label: status ? statusLabels[status] : "All", href: href({ status, page: undefined }), active: status === filters.status, count: status ? counts[status] : total }))} />
+    <WorkspaceSearch label="Search inquiries" />
+    <FilterResults>
     {items.length ? <ManagerTable label="Inquiry inbox" columns={["Name", "Property", "Preferred date", "Status", "Received"]}><TableBody>{items.map((item) => <TableRow key={item.id} className="relative">
-      <TableCell><Link href={href(filters.status, item.id)} scroll={false} className="font-medium hover:underline after:absolute after:inset-0">{item.name}</Link></TableCell><TableCell>{item.property}</TableCell><TableCell>{preferred(item.preferredDate)}</TableCell><TableCell><StatusBadge status={item.status} /></TableCell><TableCell>{receivedDate.format(item.received)}</TableCell>
+      <TableCell><Link href={href({ inquiry: item.id })} scroll={false} className="font-medium hover:underline after:absolute after:inset-0">{item.name}</Link></TableCell><TableCell>{item.property}</TableCell><TableCell>{preferred(item.preferredDate)}</TableCell><TableCell><StatusBadge status={item.status} /></TableCell><TableCell>{receivedDate.format(item.received)}</TableCell>
     </TableRow>)}</TableBody></ManagerTable> : <p className="rounded-lg border bg-card p-4 text-sm">{filters.q || filters.status ? "No inquiries match these filters." : "New visit requests will appear here."}</p>}
-    {(filters.status ? counts[filters.status] : total) > items.length && <p className="text-sm text-muted-foreground">Showing the latest {items.length} inquiries. Search by name or email to narrow the list.</p>}
-    {detail && <InquiryDetails detail={detail} closeHref={href(filters.status)} received={receivedDate.format(detail.received)} visit={preferred(detail.preferredDate)} />}
-  </div>;
+    {(filters.status ? counts[filters.status] : total) > items.length && <p className="text-sm text-muted-foreground">Showing the latest {items.length} inquiries. Use search to narrow the list.</p>}
+    </FilterResults>
+    {detail && <InquiryDetails detail={detail} closeHref={href({ inquiry: undefined })} received={receivedDate.format(detail.received)} visit={preferred(detail.preferredDate)} />}
+  </div></UrlFilters>;
 }

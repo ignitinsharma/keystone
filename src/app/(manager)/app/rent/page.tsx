@@ -1,3 +1,6 @@
+import { matchesSearch } from "@/lib/search";
+import { filterHref } from "@/lib/url-filters";
+import { FilterResults, UrlFilters } from "@/components/ui/url-filters";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { z } from "zod";
@@ -25,16 +28,17 @@ async function RentContent({ searchParams }: Pick<PageProps<"/app/rent">, "searc
   const filter = z.enum(rentFilters).catch("all").parse(params.status);
   const query = searchInput.parse(params.q);
   const rows = await getManagerRent(month);
-  const href = (value: string) => `${path}?${new URLSearchParams({ month: value, status: filter, ...(query ? { q: query } : {}) })}`;
+  const href = (value: string) => filterHref(path, params, { month: value });
+  const matchingIds = rows.filter((row) => matchesSearch(query, row.tenant, row.property, row.unit)).map((row) => row.id);
 
-  return <div className="space-y-6">
+  return <UrlFilters values={{ q: query, status: filter === "all" ? "" : filter }}><div className="space-y-6">
     <PageHeader title="Rent ledger" description="Record payments and see what’s due for each month." />
     <nav aria-label="Ledger month" className="flex flex-wrap items-center gap-3">
-      <LinkButton variant="secondary" href={href(shiftMonth(month, -1))}>Previous month</LinkButton>
+      {month !== "1900-01" && <LinkButton variant="secondary" href={href(shiftMonth(month, -1))}>Previous month</LinkButton>}
       <h2 className="text-xl/7 font-semibold">{formatMonth(month)}</h2>
-      <LinkButton variant="secondary" href={href(shiftMonth(month, 1))}>Next month</LinkButton>
+      {month !== "9999-12" && <LinkButton variant="secondary" href={href(shiftMonth(month, 1))}>Next month</LinkButton>}
     </nav>
-    <WorkspaceSearch path={path} label="Search by tenant or property" value={query} params={{ month, status: filter }} />
-    <RentLedger rows={rows} today={today} month={month} filter={filter} query={query} />
-  </div>;
+    <WorkspaceSearch label="Search by tenant or property" />
+    <FilterResults><RentLedger rows={rows} today={today} month={month} filter={filter} matchingIds={matchingIds} /></FilterResults>
+  </div></UrlFilters>;
 }

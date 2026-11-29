@@ -1,5 +1,7 @@
 "use client";
 
+import { usePathname, useSearchParams } from "next/navigation";
+import { patchUrlParams } from "@/lib/url-filters";
 import Link from "next/link";
 import { useOptimistic, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -19,7 +21,9 @@ import { EmptyWorkspace, WorkspaceTabs } from "./workspace-controls";
 type Row = Awaited<ReturnType<typeof getManagerRent>>[number];
 type Change = { id: string; paidAt: string | null };
 
-export function RentLedger({ rows, today, month, filter, query }: { rows: Row[]; today: string; month: string; filter: (typeof rentFilters)[number]; query: string }) {
+export function RentLedger({ rows, today, month, filter, matchingIds }: { rows: Row[]; today: string; month: string; filter: (typeof rentFilters)[number]; matchingIds: string[] }) {
+  const pathname = usePathname();
+  const params = useSearchParams();
   const busy = useRef(new Set<string>());
   const [announcement, setAnnouncement] = useState("");
   const [, start] = useTransition();
@@ -43,9 +47,15 @@ export function RentLedger({ rows, today, month, filter, query }: { rows: Row[];
     });
   }
 
-  const href = (status: string, q = query) => `/app/rent?${new URLSearchParams({ month, status, ...(q ? { q } : {}) })}`;
-  const search = query.toLowerCase();
-  const matches = (row: Row) => row.tenant.toLowerCase().includes(search) || row.property.toLowerCase().includes(search);
+  const href = (status: string, clearSearch = false) => {
+    const next = patchUrlParams(new URLSearchParams(params.toString()), {
+      month, status: status === "all" ? undefined : status, page: undefined,
+      ...(clearSearch ? { q: undefined } : {}),
+    });
+    return next.size ? `${pathname}?${next}` : pathname;
+  };
+  const ids = new Set(matchingIds);
+  const matches = (row: Row) => ids.has(row.id);
   const matching = optimistic.filter(matches);
   const visibleIds = new Set(rows.filter((row) => matches(row) && (filter === "all" || row.status === filter)).map((row) => row.id));
   const visible = optimistic.filter((row) => visibleIds.has(row.id));
@@ -64,7 +74,7 @@ export function RentLedger({ rows, today, month, filter, query }: { rows: Row[];
     <WorkspaceTabs label="Payment status" items={rentFilters.map((status) => ({ label: status === "all" ? "All" : statusLabels[status], href: href(status), active: status === filter,
       count: status === "all" ? matching.length : matching.filter((row) => row.status === status).length }))} />
     {!rows.length ? <EmptyWorkspace>No payments were scheduled this month. Use the month controls to browse the ledger.</EmptyWorkspace> : !visible.length ?
-      <EmptyWorkspace>No matching payments. <Link className="underline" href={href("all", "")}>Show all payments this month</Link></EmptyWorkspace> :
+      <EmptyWorkspace>No matching payments. <Link className="underline" href={href("all", true)}>Show all payments this month</Link></EmptyWorkspace> :
       <ManagerTable label="Rent payments" columns={["Tenant", "Property / unit", "Due date", { label: "Amount", numeric: true }, "Status", "Paid date", "Actions"]}>
         <TableBody>{visible.map((row) => <TableRow key={row.id}><TableCell>{row.tenant}</TableCell><TableCell>{row.property} · {row.unit}</TableCell>
           <TableCell>{formatDate(row.dueDate)}</TableCell><TableCell className="text-right tabular-nums">{formatINR(row.amount)}</TableCell>

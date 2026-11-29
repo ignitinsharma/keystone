@@ -1,4 +1,6 @@
-import Link from "next/link";
+import { filterHref } from "@/lib/url-filters";
+import { matchesSearch } from "@/lib/search";
+import { FilterResults, UrlFilters, FilterSelect } from "@/components/ui/url-filters";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { z } from "zod";
@@ -7,7 +9,6 @@ import { EditRequest, MaintenanceEditor } from "@/components/manager/maintenance
 import { PageHeader } from "@/components/manager/page-header";
 import { EmptyWorkspace, WorkspaceSearch, WorkspaceSkeleton } from "@/components/manager/workspace-controls";
 import { WorkspaceSheet } from "@/components/manager/workspace-sheet";
-import { Field, NativeSelect } from "@/components/manager/fields";
 import { getMaintenanceUnits, getManagerMaintenance } from "@/lib/db/queries/manager-maintenance";
 import { statusLabels } from "@/lib/manager-status";
 import { daysBetween, priorities, todayInIndia } from "@/lib/status";
@@ -29,28 +30,26 @@ async function MaintenanceContent({ searchParams }: Pick<PageProps<"/app/mainten
   const today = todayInIndia();
   const query = searchInput.parse(params.q);
   const priority = z.enum(priorities).safeParse(params.priority).data;
-  const showAll = params.done === "all";
+  const showAll = z.literal("all").safeParse(params.done).success;
   const [requests, units] = await Promise.all([getManagerMaintenance(), getMaintenanceUnits()]);
-  const search = query.toLowerCase();
   const cards = requests.filter((request) => (!priority || request.priority === priority) &&
-    [request.title, request.description, request.property, request.unit].some((value) => value.toLowerCase().includes(search)))
+    matchesSearch(query, request.title, request.description, request.property, request.unit))
     .map(({ id, title, property, unit, status, priority, createdAt, completedAt }) => {
       const days = daysBetween(day.format(createdAt), today);
       return { id, title, property, unit, status, priority, age: days > 0 ? ageFormat.format(-days, "day") : "Today", completed: (completedAt ?? createdAt).getTime() };
     });
-  const selected = requests.find((request) => request.id === params.request);
-  const href = (all: boolean) => {
-    const values = new URLSearchParams({ ...(query ? { q: query } : {}), ...(priority ? { priority } : {}), ...(all ? { done: "all" } : {}) });
-    return values.size ? `${path}?${values}` : path;
-  };
+  const selected = requests.find((request) => request.id === z.uuid().safeParse(params.request).data);
+  const href = (all: boolean) => filterHref(path, params, { done: all ? "all" : undefined, request: undefined });
 
-  return <div className="space-y-6">
+  return <UrlFilters values={{ q: query, priority: priority ?? "" }}><div className="space-y-6">
     <PageHeader title="Maintenance" description="Track repairs from the first report through to completion." actions={<MaintenanceEditor units={units} />} />
-    <WorkspaceSearch path={path} label="Search requests" value={query} params={showAll ? { done: "all" } : undefined}>
-      <Field name="priority" label="Priority">{(attrs) => <NativeSelect {...attrs} key={priority ?? "all"} defaultValue={priority ?? ""}>{priorityOptions.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</NativeSelect>}</Field>
+    <WorkspaceSearch label="Search requests">
+      <FilterSelect name="priority" label="Priority" options={priorityOptions} />
     </WorkspaceSearch>
-    {!cards.length && <EmptyWorkspace>{query || priority ? <>No matching requests. <Link href={path} className="underline">Clear filters</Link></> : "Use New request to report a repair."}</EmptyWorkspace>}
+    <FilterResults>
+    {!cards.length && <EmptyWorkspace>{query || priority ? "No matching requests." : "Use New request to report a repair."}</EmptyWorkspace>}
     <MaintenanceBoard cards={cards} showAll={showAll} baseHref={href(showAll)} allHref={href(!showAll)} />
+    </FilterResults>
     {selected && <WorkspaceSheet title={selected.title} description={`${selected.property} · ${selected.unit}`} closeHref={href(showAll)}><EditRequest key={selected.id} request={selected} /></WorkspaceSheet>}
-  </div>;
+  </div></UrlFilters>;
 }

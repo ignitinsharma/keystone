@@ -1,3 +1,4 @@
+import { searchInput } from "../search";
 import { z } from "zod";
 import { propertyTypes, sorts, type PropertyFilters } from "../public-properties";
 
@@ -11,7 +12,7 @@ export function parsePropertyFilters(params: Record<string, string | string[] | 
   return {
     city: text.max(80).optional().catch(undefined).parse(params.city),
     type: z.enum(propertyTypes).optional().catch(undefined).parse(params.type),
-    q: text.max(100).optional().catch(undefined).parse(params.q),
+    q: searchInput.parse(params.q),
     beds: integer(0, 30).optional().catch(undefined).parse(params.beds),
     sort: z.enum(sorts).catch("newest").parse(params.sort),
     page: integer(1, 100_000).catch(1).parse(params.page),
